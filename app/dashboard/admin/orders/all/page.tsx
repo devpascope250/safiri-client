@@ -1,0 +1,431 @@
+"use client";
+import DataTable from "@/components/Datatables/DataTable";
+import useModal from "@/hooks/useModal";
+import Modal from "@/components/Modal";
+import { PlusIcon } from "@heroicons/react/24/outline";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import React, { useState } from "react"; // Import useState
+import { useApi } from "@/lib/hooks/api-hooks";
+import toast from "react-hot-toast";
+import { DropdownActions } from "@/components/DropdownActions";
+import { ReusableForm } from "@/components/ReusableForm";
+import { deliveryTypes, orderStatus } from "@/utils/u_status";
+interface Status {
+  orderId?: string;
+  status: OrderStatus
+}
+interface updateForm {
+  customerName: string;
+  customerPhone: string;
+  deliveryType: string;
+  originWarehouseId: string;
+  destinationWarehouseId: string;
+  destinationAddress: string;
+}
+export default function OrderPage() {
+  const router = useRouter();
+  const { useApiQuery, useApiDelete, useApiPut, queryClient } = useApi();
+  // get all warehouses
+  const { data: warehouses, isLoading: isLoadingWarehouses } = useApiQuery(
+    ["warehouses"],
+    "/warehouse/my/owner"
+  );
+
+  const OriginWarehouse = (Array.isArray(warehouses) ? warehouses : []).map(
+    (warehouse) => ({
+      value: warehouse.id,
+      label: warehouse.name,
+    })
+  );
+
+  const DestinationWarehouse = (
+    Array.isArray(warehouses) ? warehouses : []
+  ).map((warehouse) => ({
+    value: warehouse.id,
+    label: warehouse.name,
+  }));
+
+  const {
+    data: orders,
+    isLoading,
+    error,
+  } = useApiQuery<Order[]>(["orders"], "/orders", {
+    enabled: true, // Ensure this runs on component mount
+    refetchOnWindowFocus: false, // Optional: prevents refetching on window focus
+    refetchOnReconnect: true, // Optional: refetches when the user reconnects
+  });
+
+  const { isOpen, openModal, closeModal } = useModal();
+  const { isOpen: EditModal, openModal: openEditModal,closeModal: closeEditModal} = useModal();
+  const {isOpen: StatusModal, openModal: openStatusModal, closeModal: closeStatusModal} = useModal();
+  // State to hold the order items of the currently viewed order
+  const [currentOrderItems, setCurrentOrderItems] = useState<OrderItem[]>([]);
+  // State to hold the name of the customer for the modal title
+  const [currentCustomerName, setCurrentCustomerName] = useState<string>("");
+  const [currentOrder, setCurrentOrder] = useState<Order | null>(null);
+  const columns = [
+    // { header: "ID", accessor: "id", sortable: true },
+    { header: "Customer", accessor: "customerName", sortable: true },
+    { header: "Phone", accessor: "customerPhone", sortable: true },
+    { 
+      header: "Type", 
+      accessor: "deliveryType", 
+      sortable: true, 
+      render: (value: string) => deliveryTypes.find((type) => type.value === value)?.label || "N/A"
+    },
+    { header: "Origin", accessor: "originWarehouse", sortable: true },
+    { header: "Destination", accessor: "destinationWarehouse", sortable: true },
+    { header: "Address", accessor: "destinationAddress", sortable: true },
+    {
+      header: "Amount",
+      accessor: "totalAmount",
+      sortable: true,
+      render: (value: number) => `RWF ${value.toLocaleString()}`,
+    },
+    {
+      header: "Status",
+      accessor: "status",
+      sortable: true,
+      render: (value: OrderStatus, row: Order) => (
+        // use toolTip to show the status
+        <span
+          title={
+            'change status to any of the following: "PENDING", "IN_TRANSIT", "DELIVERED", "CANCELLED"'
+          }
+          className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full cursor-pointer ${
+            value === "PENDING"
+              ? "bg-green-100 text-green-800"
+              : "bg-red-100 text-red-800"
+          }`}
+          onClick={() => handleOpenStatusModal(row)}
+        >
+          {orderStatus.find((status) => status.value === value)?.label || "N/A"}
+        </span>
+      ),
+    },
+    {
+      header: "Actions",
+      accessor: "actions",
+      render: (
+        value: number,
+        row: Order // Ensure row type is Order
+      ) => (
+        <div className="flex space-x-2">
+          <DropdownActions
+            onDelete={() =>
+              handleDeleteOrder(row.id.toString(), row.status as OrderStatus)
+            }
+            onView={() => handleOpenModal(row)}
+            onEdit={() => handleEditModal(row)}
+          />
+        </div>
+      ),
+    },
+  ];
+
+  const handleOpenModal = (order: Order) => {
+    setCurrentOrderItems(order.orderItems || []); // Set items, default to empty array if undefined
+    setCurrentCustomerName(order.customerName); // Set customer name for modal title
+    openModal();
+  };
+
+  // open Edit modal
+
+  const handleEditModal = (order: Order) => {
+    setCurrentOrder(order);
+    openEditModal();
+  };
+  // delete order
+  const { mutate: deleteOrder } = useApiDelete(["orders"], "/orders", {
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["orders"] }); // Invalidate the orders query to refresh data
+      toast.success("Order deleted successfully");
+    },
+    onError: (error) => {
+      toast.error(`Failed to delete order: ${error.message}`);
+    },
+  });
+  const handleDeleteOrder = (orderId: string, status: OrderStatus) => {
+    if (status !== "PENDING" && status !== "CANCELLED") {
+      toast.error("You can only delete pending or cancelled orders");
+      return;
+    }
+
+    if (confirm("Are you sure you want to delete this order?")) {
+      deleteOrder({ id: orderId });
+    }
+  };
+
+  // update order
+  const { mutateAsync: updateOrder } = useApiPut(
+    ["orders"],
+    `/orders/${currentOrder?.id}`,
+    {
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ["orders"] }); // Invalidate the orders query to refresh data
+        toast.success("Order updated successfully");
+        closeEditModal();
+      },
+      onError: (error) => {
+        toast.error(`Failed to update order: ${error.message}`);
+      },
+    }
+  );
+
+  // update order status
+  const { mutateAsync: updateOrderStatus } = useApiPut(
+    ["orders"],
+    `/orders/${currentOrder?.id}/status`,
+    {
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ["orders"] }); // Invalidate the orders query to refresh data
+        toast.success("Order status updated successfully");
+        closeStatusModal();
+      },
+      onError: (error) => {
+        toast.error(error.fullMessage || error.message || 'Failed to update order status');
+      }
+    }
+  )
+  const handleOpenStatusModal = (order: Order) => {
+    setCurrentOrder(order);
+    openStatusModal();
+  }
+
+  const handleUpdateOrderStatus = async(values: Status) => {
+    if ((values.status) === "DELIVERED") {
+      toast.error("You cannot update a delivered order");
+      return;
+    }
+
+    if (confirm("Are you sure you want to update this order?")) {
+      values.orderId = currentOrder?.id?.toString();
+      await updateOrderStatus(values);
+    }
+  };
+
+
+  const handleUpdateOrders = async (values: any) => {
+    if (values.originWarehouseId === values.destinationWarehouseId) {
+      toast.error(
+        "Origin warehouse must be different from destination warehouse"
+      );
+      return;
+    }
+    await updateOrder(values);
+  };
+  return (
+    <main className="flex-1 relative pb-8 z-0 overflow-y-auto">
+      <div className="bg-white shadow">
+        <div className="px-4 sm:px-6 lg:max-w-7xl lg:mx-auto lg:px-8">
+          <div className="py-6 md:flex md:items-center md:justify-between">
+            <div className="flex-1 min-w-0">
+              <h1 className="text-2xl font-bold leading-7 text-gray-900 sm:leading-9 sm:truncate">
+                Orders
+              </h1>
+            </div>
+            <div className="mt-4 flex md:mt-0 md:ml-4">
+              <Link href="/dashboard/orders/new">
+                <button
+                  type="button"
+                  className="ml-3 inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 gap-2 cursor-pointer"
+                >
+                  <PlusIcon className="w-5" /> New&nbsp;Order
+                </button>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="mt-4">
+        <div className="max-w-7xl mx-auto px-2 sm:px-2 lg:px-3">
+          <DataTable
+            data={orders || []} // Use the fetched orders or an empty array
+            columns={columns}
+            pageSize={10}
+            searchable
+            pagination
+          />
+          <Modal
+            isOpen={isOpen}
+            onClose={closeModal}
+            title={`Order Items for ${currentCustomerName}`}
+            size="xxl"
+            showCloseButton={true}
+            closeOnOutsideClick={true}
+          >
+            {currentOrderItems.length === 0 ? (
+              <p className="text-gray-600 text-center py-4">
+                No order items for this customer.
+              </p>
+            ) : (
+              <div className="max-h-96 overflow-y-auto">
+                {" "}
+                {/* Added max-height and overflow for scroll */}
+                <ul className="space-y-4">
+                  {currentOrderItems.map((item) => (
+                    <li
+                      key={item.id}
+                      className="p-4 border border-gray-200 rounded-lg shadow-sm bg-gray-50"
+                    >
+                      <div className="flex items-center space-x-4">
+                        {item.packagePicture && (
+                          <img
+                            src={item.packagePicture}
+                            alt={item.packageName}
+                            className="w-16 h-16 object-cover rounded-md flex-shrink-0"
+                          />
+                        )}
+                        <div className="flex-grow">
+                          <p className="text-lg font-semibold text-gray-800">
+                            {item.packageName}
+                          </p>
+                          <p className="text-sm text-gray-600">
+                            Quantity: {item.quantity}
+                          </p>
+                          <p className="text-sm text-gray-600">
+                            {/* Unit Price: RWF {item.unitPrice.toLocaleString()} */}
+                          </p>
+                          <p className="text-sm text-gray-600">
+                            Total Price: RWF{" "}
+                            {/* {(item.quantity * item.unitPrice).toLocaleString()} */}
+                          </p>
+                          {(item.length > 0 || item.volume > 0) && (
+                            <p className="text-sm text-gray-600">
+                              {item.length > 0 && `Length: ${item.length} cm`}
+                              {item.length > 0 && item.volume > 0 && ", "}
+                              {item.volume > 0 && `Volume: ${item.volume} cm³`}
+                            </p>
+                          )}
+                          {item.notes && (
+                            <p className="text-sm text-gray-600 italic">
+                              Notes: {item.notes}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+                {/* add button for change */}
+                <div className="flex justify-end mt-4">
+                  <button
+                    className="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 cursor-pointer"
+                    onClick={() => {
+                      router.push(
+                        `/dashboard/orders/${currentOrderItems[0]?.orderId}/items`
+                      );
+                    }}
+                  >
+                    Edit Order
+                  </button>
+                </div>
+              </div>
+            )}
+          </Modal>
+          <Modal
+            isOpen={EditModal}
+            onClose={closeEditModal}
+            title="Create New Order"
+            size="xl"
+            showCloseButton={true}
+            closeOnOutsideClick={true}
+          >
+            <ReusableForm<updateForm>
+              fields={[
+                {
+                  name: "customerName",
+                  label: "Customer Name",
+                  required: true,
+                  colSpan: 1,
+                },
+                {
+                  name: "customerPhone",
+                  label: "Customer Phone",
+                  required: true,
+                  colSpan: 1,
+                },
+
+                {
+                  name: "deliveryType",
+                  label: "Delivery Type",
+                  type: "select",
+                  options: deliveryTypes,
+                  colSpan: 1,
+                  required: true,
+                },
+                {
+                  name: "originWarehouseId",
+                  label: "Origin Warehouse",
+                  type: "select",
+                  options: OriginWarehouse,
+                  colSpan: 1,
+                  required: true,
+                },
+                {
+                  name: "destinationWarehouseId",
+                  label: "Destination Warehouse",
+                  type: "select",
+                  options: DestinationWarehouse,
+                  colSpan: 1,
+                  required: true,
+                },
+                {
+                  name: "destinationAddress",
+                  label: "Destination Address",
+                  type: "text",
+
+                  colSpan: 2,
+                },
+              ]}
+              initialValues={{
+                customerName: currentOrder?.customerName || "",
+                customerPhone: currentOrder?.customerPhone || "",
+                deliveryType: currentOrder?.deliveryType || "",
+                originWarehouseId: currentOrder?.originWarehouseId || "",
+                destinationWarehouseId:
+                  currentOrder?.destinationWarehouseId || "",
+                destinationAddress: currentOrder?.destinationAddress || "",
+              }}
+              onSubmit={handleUpdateOrders}
+              layout="grid-2"
+              gridGap="gap-4"
+              size="full"
+            />
+          </Modal>
+
+          {/* modal for change status */}
+          <Modal
+            isOpen={StatusModal}
+            onClose={closeStatusModal}
+            title={`Change Status`}
+            size="sm"
+            showCloseButton={true}
+            closeOnOutsideClick={true}
+          >
+            <ReusableForm<Status>
+              fields={[
+                {
+                  name: "status",
+                  label: "Status",
+                  type: "select",
+                  options: orderStatus,
+                  colSpan: 2,
+                  required: true,
+                },
+              ]}
+              initialValues={{
+                status: (currentOrder?.status as OrderStatus) || "PENDING",
+              }}
+              onSubmit={handleUpdateOrderStatus}
+              layout="grid-2"
+              gridGap="gap-4"
+              size="full"/>
+              </Modal>
+               
+        </div>
+      </div>
+    </main>
+  );
+}

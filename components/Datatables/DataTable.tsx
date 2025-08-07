@@ -1,0 +1,442 @@
+"use client";
+
+import { useState, useMemo, useRef } from "react";
+import {
+  ChevronUpDownIcon,
+  ChevronUpIcon,
+  ChevronDownIcon,
+  MagnifyingGlassIcon,
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  ChevronDoubleLeftIcon,
+  ChevronDoubleRightIcon,
+  DocumentArrowDownIcon,
+} from "@heroicons/react/24/outline";
+import { jsPDF } from "jspdf";
+import autoTable from "jspdf-autotable";
+
+interface Column {
+  header: string;
+  accessor: string;
+  sortable?: boolean;
+  render?: (value: any, row: any) => React.ReactNode;
+  pdfExport?: boolean; // Control if column should be exported to PDF
+}
+
+interface DataTableProps {
+  data: any[];
+  columns: Column[];
+  pageSize?: number;
+  pageSizeOptions?: number[];
+  searchable?: boolean;
+  pagination?: boolean;
+  exportable?: boolean;
+  className?: string;
+  compact?: boolean;
+  title?: string;
+}
+
+export default function DataTable({
+  data,
+  columns,
+  pageSize: initialPageSize = 10,
+  pageSizeOptions = [5, 10, 25, 50, 100],
+  searchable = true,
+  pagination = true,
+  exportable = true,
+  className = "",
+  compact = false,
+  title = "Data Export",
+}: DataTableProps) {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(initialPageSize);
+  const [sortConfig, setSortConfig] = useState<{
+    key: string;
+    direction: "ascending" | "descending";
+  } | null>(null);
+  const tableRef = useRef<HTMLTableElement>(null);
+
+  // Filter data based on search term
+  const filteredData = useMemo(() => {
+    if (!searchTerm) return data;
+    return data.filter((row) =>
+      columns.some((column) => {
+        const value = row[column.accessor];
+        return String(value).toLowerCase().includes(searchTerm.toLowerCase());
+      })
+    );
+  }, [data, searchTerm, columns]);
+
+  // Sort data
+  const sortedData = useMemo(() => {
+    if (!sortConfig) return filteredData;
+    return [...filteredData].sort((a, b) => {
+      const aValue = a[sortConfig.key];
+      const bValue = b[sortConfig.key];
+
+      if (aValue < bValue) {
+        return sortConfig.direction === "ascending" ? -1 : 1;
+      }
+      if (aValue > bValue) {
+        return sortConfig.direction === "ascending" ? 1 : -1;
+      }
+      return 0;
+    });
+  }, [filteredData, sortConfig]);
+
+  // Pagination
+  const paginatedData = useMemo(() => {
+    if (!pagination) return sortedData;
+    const startIndex = (currentPage - 1) * pageSize;
+    return sortedData.slice(startIndex, startIndex + pageSize);
+  }, [sortedData, currentPage, pageSize, pagination]);
+
+  const totalPages = Math.ceil(filteredData.length / pageSize);
+
+  const requestSort = (key: string) => {
+    let direction: "ascending" | "descending" = "ascending";
+    if (
+      sortConfig &&
+      sortConfig.key === key &&
+      sortConfig.direction === "ascending"
+    ) {
+      direction = "descending";
+    }
+    setSortConfig({ key, direction });
+    setCurrentPage(1);
+  };
+
+  const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchTerm(e.target.value);
+    setCurrentPage(1);
+  };
+
+  const handlePageSizeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const newSize = Number(e.target.value);
+    setPageSize(newSize);
+    setCurrentPage(1);
+  };
+
+  const goToPage = (page: number) => {
+    setCurrentPage(Math.max(1, Math.min(page, totalPages)));
+  };
+
+  const exportToPDF = () => {
+    const doc = new jsPDF();
+
+    // Add title
+    doc.setFontSize(16);
+    doc.text(title, 14, 15);
+
+    // Prepare data for export (only include columns marked for export)
+    const exportColumns = columns.filter((col) => col.pdfExport !== false);
+    const headers = exportColumns.map((col) => col.header);
+    const data = sortedData.map((row) =>
+      exportColumns.map((col) => {
+        const value = row[col.accessor];
+        return col.render ? String(col.render(value, row)) : String(value);
+      })
+    );
+
+    // Add table
+    autoTable(doc, {
+      head: [headers],
+      body: data,
+      startY: 20,
+      styles: {
+        fontSize: compact ? 8 : 10,
+        cellPadding: compact ? 2 : 4,
+      },
+      headStyles: {
+        fillColor: [79, 70, 229], // indigo-600
+        textColor: 255,
+        fontStyle: "bold",
+      },
+      alternateRowStyles: {
+        fillColor: [249, 250, 251], // gray-50
+      },
+    });
+
+    doc.save(
+      `${title.replace(/ /g, "_")}_${new Date().toISOString().slice(0, 10)}.pdf`
+    );
+  };
+
+  // Compact styling classes
+  const tableClass = compact ? "text-xs" : "text-sm";
+  const cellPadding = compact ? "px-3 py-2" : "px-6 py-4";
+  const headerPadding = compact ? "px-3 py-2" : "px-6 py-3";
+
+  return (
+    <div className={`bg-white rounded-lg shadow ${className}`}>
+      {/* Table Controls */}
+      <div className="p-3 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        {searchable && (
+          <div className="relative flex-grow max-w-md">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <MagnifyingGlassIcon
+                className={`${compact ? "h-4 w-4" : "h-5 w-5"} text-gray-400`}
+              />
+            </div>
+            <input
+              type="text"
+              placeholder="Search..."
+              className={`block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 ${
+                compact ? "text-xs" : "text-sm"
+              }`}
+              value={searchTerm}
+              onChange={handleSearch}
+            />
+          </div>
+        )}
+
+        <div className="flex items-center gap-2">
+          {exportable && (
+            <button
+              onClick={exportToPDF}
+              className={`inline-flex items-center px-3 py-2 border border-gray-300 rounded-md shadow-sm ${
+                compact ? "text-xs" : "text-sm"
+              } font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500`}
+            >
+              <DocumentArrowDownIcon
+                className={`${compact ? "h-4 w-4" : "h-5 w-5"} mr-2`}
+              />
+              Export
+            </button>
+          )}
+
+          {pagination && (
+            <select
+              value={pageSize}
+              onChange={handlePageSizeChange}
+              className={`block pl-2 pr-8 py-2 border border-gray-300 rounded-md shadow-sm ${
+                compact ? "text-xs" : "text-sm"
+              } font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500`}
+            >
+              {pageSizeOptions.map((size) => (
+                <option key={size} value={size}>
+                  Show {size}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
+      </div>
+
+      {/* Table */}
+      <div className="overflow-x-auto">
+        <table
+          ref={tableRef}
+          className={`min-w-full divide-y divide-gray-200 ${tableClass}`}
+        >
+          <thead className="bg-gray-50">
+            <tr>
+              {columns.map((column) => (
+                <th
+                  key={column.accessor}
+                  scope="col"
+                  className={`${headerPadding} text-left font-medium text-gray-500 uppercase tracking-wider ${
+                    column.sortable ? "cursor-pointer hover:bg-gray-100" : ""
+                  }`}
+                  onClick={() =>
+                    column.sortable && requestSort(column.accessor)
+                  }
+                >
+                  <div className="flex items-center">
+                    {column.header}
+                    {column.sortable && (
+                      <span className="ml-1">
+                        {sortConfig?.key === column.accessor ? (
+                          sortConfig.direction === "ascending" ? (
+                            <ChevronUpIcon
+                              className={`${compact ? "h-3 w-3" : "h-4 w-4"}`}
+                            />
+                          ) : (
+                            <ChevronDownIcon
+                              className={`${compact ? "h-3 w-3" : "h-4 w-4"}`}
+                            />
+                          )
+                        ) : (
+                          <ChevronUpDownIcon
+                            className={`${
+                              compact ? "h-3 w-3" : "h-4 w-4"
+                            } opacity-50`}
+                          />
+                        )}
+                      </span>
+                    )}
+                  </div>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="bg-white divide-y divide-gray-200">
+            {paginatedData.length > 0 ? (
+              paginatedData.map((row) => (
+                <tr
+                  key={
+                    row.id ||
+                    `${row[columns[0].accessor]}-${row[columns[1].accessor]}`
+                  }
+                  className="hover:bg-gray-50"
+                >
+                  {columns.map((column) => (
+                    <td
+                      key={`${column.accessor}-${
+                        row.id || row[columns[0].accessor]
+                      }`}
+                      className={`${cellPadding} whitespace-nowrap`}
+                    >
+                      {column.render
+                        ? column.render(row[column.accessor], row)
+                        : String(row[column.accessor])}
+                    </td>
+                  ))}
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td
+                  colSpan={columns.length}
+                  className={`${cellPadding} text-center text-gray-500`}
+                >
+                  No data found
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Pagination */}
+      {pagination && totalPages > 1 && (
+        <div
+          className={`${
+            compact ? "px-3 py-2" : "px-6 py-3"
+          } flex items-center justify-between border-t border-gray-200`}
+        >
+          <div className="flex-1 flex justify-between sm:hidden">
+            <button
+              onClick={() => goToPage(currentPage - 1)}
+              disabled={currentPage === 1}
+              className={`relative inline-flex items-center px-3 py-1 border border-gray-300 ${
+                compact ? "text-xs" : "text-sm"
+              } font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed`}
+            >
+              Previous
+            </button>
+            <button
+              onClick={() => goToPage(currentPage + 1)}
+              disabled={currentPage === totalPages}
+              className={`ml-3 relative inline-flex items-center px-3 py-1 border border-gray-300 ${
+                compact ? "text-xs" : "text-sm"
+              } font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed`}
+            >
+              Next
+            </button>
+          </div>
+          <div className="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+            <div>
+              <p className={`text-gray-700 ${compact ? "text-xs" : "text-sm"}`}>
+                Showing{" "}
+                <span className="font-medium">
+                  {(currentPage - 1) * pageSize + 1}
+                </span>{" "}
+                to{" "}
+                <span className="font-medium">
+                  {Math.min(currentPage * pageSize, filteredData.length)}
+                </span>{" "}
+                of <span className="font-medium">{filteredData.length}</span>{" "}
+                results
+              </p>
+            </div>
+            <div>
+              <nav
+                className="relative z-0 inline-flex rounded-md shadow-sm -space-x-px"
+                aria-label="Pagination"
+              >
+                <button
+                  onClick={() => goToPage(1)}
+                  disabled={currentPage === 1}
+                  className={`relative inline-flex items-center px-2 py-1 rounded-l-md border border-gray-300 ${
+                    compact ? "text-xs" : "text-sm"
+                  } font-medium text-gray-500 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed`}
+                >
+                  <span className="sr-only">First</span>
+                  <ChevronDoubleLeftIcon
+                    className={`${compact ? "h-3 w-3" : "h-4 w-4"}`}
+                  />
+                </button>
+                <button
+                  onClick={() => goToPage(currentPage - 1)}
+                  disabled={currentPage === 1}
+                  className={`relative inline-flex items-center px-2 py-1 border border-gray-300 ${
+                    compact ? "text-xs" : "text-sm"
+                  } font-medium text-gray-500 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed`}
+                >
+                  <span className="sr-only">Previous</span>
+                  <ArrowLeftIcon
+                    className={`${compact ? "h-3 w-3" : "h-4 w-4"}`}
+                  />
+                </button>
+                {Array.from({ length: Math.min(5, totalPages) }).map((_, i) => {
+                  let pageNum;
+                  if (totalPages <= 5) {
+                    pageNum = i + 1;
+                  } else if (currentPage <= 3) {
+                    pageNum = i + 1;
+                  } else if (currentPage >= totalPages - 2) {
+                    pageNum = totalPages - 4 + i;
+                  } else {
+                    pageNum = currentPage - 2 + i;
+                  }
+
+                  return (
+                    <button
+                      key={pageNum}
+                      onClick={() => goToPage(pageNum)}
+                      className={`relative inline-flex items-center px-3 py-1 border ${
+                        compact ? "text-xs" : "text-sm"
+                      } font-medium ${
+                        currentPage === pageNum
+                          ? "z-10 bg-indigo-50 border-indigo-500 text-indigo-600"
+                          : "bg-white border-gray-300 text-gray-500 hover:bg-gray-50"
+                      }`}
+                    >
+                      {pageNum}
+                    </button>
+                  );
+                })}
+                <button
+                  onClick={() => goToPage(currentPage + 1)}
+                  disabled={currentPage === totalPages}
+                  className={`relative inline-flex items-center px-2 py-1 border border-gray-300 ${
+                    compact ? "text-xs" : "text-sm"
+                  } font-medium text-gray-500 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed`}
+                >
+                  <span className="sr-only">Next</span>
+                  <ArrowRightIcon
+                    className={`${compact ? "h-3 w-3" : "h-4 w-4"}`}
+                  />
+                </button>
+                <button
+                  onClick={() => goToPage(totalPages)}
+                  disabled={currentPage === totalPages}
+                  className={`relative inline-flex items-center px-2 py-1 rounded-r-md border border-gray-300 ${
+                    compact ? "text-xs" : "text-sm"
+                  } font-medium text-gray-500 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed`}
+                >
+                  <span className="sr-only">Last</span>
+                  <ChevronDoubleRightIcon
+                    className={`${compact ? "h-3 w-3" : "h-4 w-4"}`}
+                  />
+                </button>
+              </nav>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
