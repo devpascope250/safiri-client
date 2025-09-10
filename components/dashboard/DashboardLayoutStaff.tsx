@@ -7,6 +7,7 @@ import React from 'react'
 import { withRole } from '../withRole';
 import { socketService } from '@/lib/socketService';
 import { useAuth } from '@/context/AuthContext';
+import { socketNamespace } from '@/utils/socketNamespace';
 const DashboardLayoutStaff: React.FC<React.PropsWithChildren<{}>> = ({
   children,
 }) => {
@@ -21,6 +22,21 @@ const DashboardLayoutStaff: React.FC<React.PropsWithChildren<{}>> = ({
       socketService.disconnect();
     };
   }, [user?.token]);
+
+
+  useEffect(() => {
+      const handleResult = () => {
+        window.location.href = '/auth'
+      };
+  
+      socketService.onWhenConnected(
+        socketNamespace.CHECK_AUTHENTICATIONS,
+        handleResult
+      );
+      return () => {
+        socketService.off(socketNamespace.CHECK_AUTHENTICATIONS);
+      };
+    });
   return (
     <div className="h-screen flex overflow-hidden bg-gray-100">
       <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />

@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barcode Standards Implementation</title>
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: #2c3e50;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 20px;
+        }
+        
+        .main-content {
+            flex: 2;
+            padding: 20px;
+            min-width: 300px;
+        }
+        
+        .sidebar {
+            flex: 1;
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 8px;
+            min-width: 250px;
+        }
+        
+        h2 {
+            color: #2c3e50;
+            margin: 20px 0 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+        }
+        
+        h3 {
+            color: #2980b9;
+            margin: 15px 0 10px;
+        }
+        
+        p {
+            margin-bottom: 15px;
+        }
+        
+        .barcode-types {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .barcode-type {
+            flex: 1;
+            min-width: 250px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+        
+        .barcode-container {
+            background: white;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        svg {
+            max-width: 100%;
+            height: auto;
+        }
+        
+        .recommendation {
+            background: #e8f4fc;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 5px solid #3498db;
+            margin: 25px 0;
+        }
+        
+        .standards-list {
+            list-style-type: none;
+        }
+        
+        .standards-list li {
+            padding: 10px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .code {
+            background: #2c3e50;
+            color: white;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+            overflow-x: auto;
+            font-family: monospace;
+        }
+        
+        .print-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: #2c3e50;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background 0.3s;
+        }
+        
+        .print-btn:hover {
+            background: #1a252f;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: #2c3e50;
+            color: white;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+            
+            .barcode-types {
+                flex-direction: column;
+            }
+        }
+        
+        @media print {
+            .print-btn, .sidebar {
+                display: none;
+            }
+            
+            body {
+                background: white;
+                padding: 0;
+            }
+            
+            .container {
+                box-shadow: none;
+                border-radius: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Barcode Standards Implementation</h1>
+            <p class="subtitle">Best practices for encoding "ORD-2025-000001" in barcode formats</p>
+        </header>
+        
+        <div class="content">
+            <div class="main-content">
+                <h2>Barcode Standards for Order IDs</h2>
+                <p>When encoding order IDs like "ORD-2025-000001" in barcodes, it's important to follow industry standards to ensure reliability and readability across different scanning systems.</p>
+                
+                <div class="recommendation">
+                    <h3>Recommendation</h3>
+                    <p>For order IDs with alphanumeric prefixes like "ORD", Code 128 is the recommended barcode format as it efficiently encodes both letters and numbers and is widely supported.</p>
+                </div>
+                
+                <h2>Barcode Format Examples</h2>
+                <p>Here's how your order ID "ORD-2025-000001" appears in different barcode formats:</p>
+                
+                <div class="barcode-types">
+                    <div class="barcode-type">
+                        <h3>Code 128</h3>
+                        <div class="barcode-container">
+                            <svg id="barcode-128"></svg>
+                        </div>
+                        <p>Best for alphanumeric data. High density, excellent reliability.</p>
+                    </div>
+                    
+                    <div class="barcode-type">
+                        <h3>Code 39</h3>
+                        <div class="barcode-container">
+                            <svg id="barcode-39"></svg>
+                        </div>
+                        <p>Good for alphanumeric data. Less dense than Code 128 but widely used.</p>
+                    </div>
+                </div>
+                
+                <div class="barcode-types">
+                    <div class="barcode-type">
+                        <h3>CODABAR</h3>
+                        <div class="barcode-container">
+                            <svg id="barcode-codabar"></svg>
+                        </div>
+                        <p>Older format, simple encoding. Limited character set.</p>
+                    </div>
+                    
+                    <div class="barcode-type">
+                        <h3>QR Code</h3>
+                        <div class="barcode-container">
+                            <svg id="qrcode"></svg>
+                        </div>
+                        <p>2D code that can store more data. Requires more space.</p>
+                    </div>
+                </div>
+                
+                <h2>Implementation Code Example</h2>
+                <p>Here's how to generate a Code 128 barcode in JavaScript:</p>
+                
+                <div class="code">
+                    // Include JsBarcode library<br>
+                    &lt;script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"&gt;&lt;/script&gt;<br><br>
+                    
+                    // Generate barcode<br>
+                    JsBarcode("#barcode", "ORD-2025-000001", {<br>
+                    &nbsp;&nbsp;format: "code128",<br>
+                    &nbsp;&nbsp;displayValue: true,<br>
+                    &nbsp;&nbsp;fontSize: 16,<br>
+                    &nbsp;&nbsp;background: "#ffffff",<br>
+                    &nbsp;&nbsp;lineColor: "#000000"<br>
+                    });
+                </div>
+                
+                <button class="print-btn" onclick="window.print()">Print This Page</button>
+            </div>
+            
+            <div class="sidebar">
+                <h2>Barcode Standards</h2>
+                <ul class="standards-list">
+                    <li><strong>Code 128:</strong> High-density linear barcode, excellent for alphanumeric data</li>
+                    <li><strong>Code 39:</strong> Older standard, supports A-Z, 0-9, and some special characters</li>
+                    <li><strong>CODABAR:</strong> Simple format, primarily for numeric data with some symbols</li>
+                    <li><strong>QR Code:</strong> 2D matrix barcode, high capacity, omnidirectional scanning</li>
+                </ul>
+                
+                <h2>Best Practices</h2>
+                <ul class="standards-list">
+                    <li>Always include human-readable text below the barcode</li>
+                    <li>Ensure adequate quiet zone (white space) around barcode</li>
+                    <li>Use appropriate barcode size for scanning distance</li>
+                    <li>Verify print quality and contrast</li>
+                    <li>Test with multiple scanning devices</li>
+                </ul>
+                
+                <h2>Order ID Format</h2>
+                <p>Your order ID "ORD-2025-000001" follows a good practice with:</p>
+                <ul class="standards-list">
+                    <li>Prefix indicating order type (ORD)</li>
+                    <li>Year component (2025)</li>
+                    <li>Sequential number with padding (000001)</li>
+                    <li>Clear segmentation with hyphens</li>
+                </ul>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Barcode Standards Implementation Guide | Designed for order ID: ORD-2025-000001</p>
+        </footer>
+    </div>
+
+    <script>
+        // Generate barcodes when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            // Code 128
+            JsBarcode("#barcode-128", "ORD-2025-000001", {
+                format: "code128",
+                displayValue: true,
+                fontSize: 14,
+                background: "#ffffff",
+                lineColor: "#2c3e50"
+            });
+            
+            // Code 39
+            JsBarcode("#barcode-39", "ORD-2025-000001", {
+                format: "code39",
+                displayValue: true,
+                fontSize: 14,
+                background: "#ffffff",
+                lineColor: "#2c3e50"
+            });
+            
+            // CODABAR
+            JsBarcode("#barcode-codabar", "ORD-2025-000001", {
+                format: "codabar",
+                displayValue: true,
+                fontSize: 14,
+                background: "#ffffff",
+                lineColor: "#2c3e50"
+            });
+            
+            // QR Code
+            JsBarcode("#qrcode", "ORD-2025-000001", {
+                format: "qr",
+                displayValue: false,
+                width: 150,
+                height: 150,
+                background: "#ffffff",
+                lineColor: "#2c3e50"
+            });
+        });
+    </script>
+</body>
+</html>

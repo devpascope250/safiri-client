@@ -44,16 +44,17 @@ export const orderStatus = [
 
 
 export const deliveryTypes = [
-    { 
-        value: "WAREHOUSE_PICKUP", 
-        label: "Warehouse Pickup" 
+    {
+        value: "WAREHOUSE_PICKUP",
+        label: "Warehouse Pickup"
     },
-    { 
-        value: "DOOR_TO_DOOR", 
-        label: "Door to Door" },
-    { 
-        value: "CURBSIDE_PICKUP", 
-        label: "Curbside Pickup" 
+    {
+        value: "DOOR_TO_DOOR",
+        label: "Door to Door"
+    },
+    {
+        value: "CURBSIDE_PICKUP",
+        label: "Curbside Pickup"
     },
 ];
 
@@ -162,8 +163,8 @@ export const VehicleTypes = [
     {
         value: 'VAN',
         label: 'Van'
-            
-        },
+
+    },
     {
         value: 'OTHER',
         label: 'Other'
@@ -225,7 +226,7 @@ export const deliveryStatuses = [
     {
         value: 'RETURNED',
         label: 'Returned'
-        }
+    }
 ];
 
 // 'PAID' | 'UNPAID' | 'FAILED' | 'REFUNDED' | 'PENDING'
@@ -259,24 +260,12 @@ export const paymentMethods = [
         label: 'Cash'
     },
     {
-        value: 'CARD',
-        label: 'Card'
-    },
-    {
         value: 'MOBILE_MONEY',
-        label: 'Mobile Money'
+        label: 'MTN Money Money'
     },
     {
         value: 'BANK_TRANSFER',
-        label: 'Bank Transfer'
-    },
-    {
-        value: 'STRIPE',
-        label: 'Stripe'
-    },
-    {
-        value: 'PAYPAL',
-        label: 'PayPal'
+        label: 'E-Pay'
     }
 ];
 // pricing methods

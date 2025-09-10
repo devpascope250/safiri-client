@@ -52,7 +52,7 @@ export default function OrderPage() {
     data: orders,
     isLoading,
     error,
-  } = useApiQuery<Order[]>(["incomming-orders"], myRoutes.get.orders.get_all_incomming_to_warehouse, {
+  } = useApiQuery<newOrderPag>(["incomming-orders"], myRoutes.get.orders.get_all_incomming_to_warehouse, {
     enabled: true, // Ensure this runs on component mount
     refetchOnWindowFocus: false, // Optional: prevents refetching on window focus
     refetchOnReconnect: true, // Optional: refetches when the user reconnects
@@ -252,7 +252,7 @@ export default function OrderPage() {
       <div className="mt-4">
         <div className="max-w-7xl mx-auto px-2 sm:px-2 lg:px-3">
           <DataTable
-            data={orders || []} // Use the fetched orders or an empty array
+            data={orders?.orders || []} // Use the fetched orders or an empty array
             columns={columns}
             pageSize={10}
             searchable

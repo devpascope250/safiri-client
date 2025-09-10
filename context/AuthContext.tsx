@@ -64,8 +64,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const data = await response.json()
 
     if (response.ok) {
-      setUser(data)
-      router.push('/dashboard')
+      setUser(data);
+      userRedirect(data.userType);
     } else {
       throw new Error(data.message || 'Login failed')
     }
@@ -82,11 +82,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     if (response.ok) {
       setUser(data)
-      router.push('/dashboard')
+      router.push('/auth')
     } else {
       throw new Error(data.message || 'Registration failed')
     }
   }
+
+  function userRedirect(userTyp: userType) {
+  // use switch
+  switch (userTyp) {
+    case "ADMIN":
+      window.location.href = "/dashboard/admin";
+      break;
+    case "PARTNER_ADMIN":
+      window.location.href = "/dashboard/partner";
+      break;
+    case "PARTNER_STAFF":
+      window.location.href = "/dashboard/staff";
+      break;
+    default:
+      window.location.href = "/";
+  }
+ }
 
   const logout = async () => {
     try{

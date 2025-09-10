@@ -401,13 +401,16 @@ export default function UsersPage() {
             confirmButtonText: "View Order",
           });
           // send sms
-          await api.post(`${myRoutes.post.sms.send_sms}`, {
-            message: `Your order has been successfully paid.`,
-            to: "+250736781948",
-          });
+          // await api.post(`${myRoutes.post.sms.send_sms}`, {
+          //   message: `Your order has been successfully paid.`,
+          //   to: "+250736781948",
+          // });
   
           if ((await result).isConfirmed) {
+            queryClient.invalidateQueries({ queryKey: ["out-going-orders"] });
             router.push("/dashboard/staff/orders/out-going");
+          }else{
+            closeModal();
           }
         },
         onError: (error) => {

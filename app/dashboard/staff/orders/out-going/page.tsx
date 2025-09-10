@@ -59,7 +59,7 @@ export default function OrderPage() {
     data: orders,
     isLoading,
     error,
-  } = useApiQuery<Order[]>(
+  } = useApiQuery<newOrderPag>(
     ["out-going-orders"],
     myRoutes.get.orders.get_all_outgoint_to_warehouse,
     {
@@ -313,401 +313,404 @@ export default function OrderPage() {
     await updateOrder(values);
   };
 
-useEffect(() => {
-  const handleResult = (order: any) => {
-    if(order.refresh_order){
-      queryClient.invalidateQueries({ queryKey: ["out-going-orders"] });
-    }
-  };
+  useEffect(() => {
+    const handleResult = (order: any) => {
+      if (order.refresh_order) {
+        queryClient.invalidateQueries({ queryKey: ["out-going-orders"] });
+      }
+    };
 
-  socketService.onWhenConnected(socketNamespace.UPDATE_STAFF_OUTGOING_ORDER, handleResult);
-  return () => {
-    socketService.off(socketNamespace.UPDATE_STAFF_OUTGOING_ORDER);
-  };
-});
-
-
+    socketService.onWhenConnected(
+      socketNamespace.UPDATE_STAFF_OUTGOING_ORDER,
+      handleResult
+    );
+    return () => {
+      socketService.off(socketNamespace.UPDATE_STAFF_OUTGOING_ORDER);
+    };
+  });
 
   return (
-    <main className="flex-1 relative pb-8 z-0 overflow-y-auto">
-      <div className="bg-white shadow">
-        <div className="px-4 sm:px-6 lg:max-w-7xl lg:mx-auto lg:px-8">
-          <div className="py-6 md:flex md:items-center md:justify-between">
-            <div className="flex-1 min-w-0">
-              <h1 className="text-2xl font-bold leading-7 text-gray-900 sm:leading-9 sm:truncate">
-                OutGoing Orders
-              </h1>
-            </div>
+    <>
+      <main className="flex-1 relative pb-8 z-0 overflow-y-auto">
+        <div className="bg-white shadow">
+          <div className="px-4 sm:px-6 lg:max-w-7xl lg:mx-auto lg:px-8">
+            <div className="py-6 md:flex md:items-center md:justify-between">
+              <div className="flex-1 min-w-0">
+                <h1 className="text-2xl font-bold leading-7 text-gray-900 sm:leading-9 sm:truncate">
+                  OutGoing Orders
+                </h1>
+              </div>
 
-            <div className="mt-4 flex md:mt-0 md:ml-4">
-              {selectedOrders.length > 0 && (
-                <>
+              <div className="mt-4 flex md:mt-0 md:ml-4">
+                {selectedOrders.length > 0 && (
+                  <>
+                    <button
+                      onClick={() => setShowPreview(true)}
+                      disabled={selectedOrders.length === 0}
+                      className={`px-4 py-2 rounded-md mr-4 ${
+                        selectedOrders.length === 0
+                          ? "bg-gray-300 cursor-not-allowed"
+                          : "bg-blue-500 hover:bg-blue-600 text-white"
+                      }`}
+                    >
+                      Preview Selected ({selectedOrders.length})
+                    </button>
+                    <button
+                      onClick={() => handlePrint(selectedOrders)}
+                      disabled={selectedOrders.length === 0}
+                      className={`px-4 py-2 rounded-md ${
+                        selectedOrders.length === 0
+                          ? "bg-gray-300 cursor-not-allowed"
+                          : "bg-green-500 hover:bg-green-600 text-white"
+                      }`}
+                    >
+                      Print Selected ({selectedOrders.length})
+                    </button>
+                  </>
+                )}
+                <Link href="/dashboard/staff/orders/new">
                   <button
-                    onClick={() => setShowPreview(true)}
-                    disabled={selectedOrders.length === 0}
-                    className={`px-4 py-2 rounded-md mr-4 ${
-                      selectedOrders.length === 0
-                        ? "bg-gray-300 cursor-not-allowed"
-                        : "bg-blue-500 hover:bg-blue-600 text-white"
-                    }`}
+                    type="button"
+                    className="ml-3 inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 gap-2 cursor-pointer"
                   >
-                    Preview Selected ({selectedOrders.length})
+                    <PlusIcon className="w-5" /> New&nbsp;Order
                   </button>
-                  <button
-                    onClick={() => handlePrint(selectedOrders)}
-                    disabled={selectedOrders.length === 0}
-                    className={`px-4 py-2 rounded-md ${
-                      selectedOrders.length === 0
-                        ? "bg-gray-300 cursor-not-allowed"
-                        : "bg-green-500 hover:bg-green-600 text-white"
-                    }`}
-                  >
-                    Print Selected ({selectedOrders.length})
-                  </button>
-                </>
-              )}
-              <Link href="/dashboard/partner/orders/new">
-                <button
-                  type="button"
-                  className="ml-3 inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 gap-2 cursor-pointer"
-                >
-                  <PlusIcon className="w-5" /> New&nbsp;Order
-                </button>
-              </Link>
+                </Link>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-      <div className="mt-4">
-        <div className="max-w-7xl mx-auto px-2 sm:px-2 lg:px-3">
-          <DataTable
-            data={orders || []} // Use the fetched orders or an empty array
-            columns={columns}
-            pageSize={10}
-            searchable
-            pagination
-          />
-          {isOpen && (
-            <Modal
-              isOpen={isOpen}
-              onClose={closeModal}
-              title={`Order Items for ${currentCustomerName}`}
-              size="xxl"
-              showCloseButton={true}
-              closeOnOutsideClick={true}
-            >
-              {currentOrderItems.length === 0 ? (
-                <p className="text-gray-600 text-center py-4">
-                  No order items for this customer.
-                  <button
-                    className="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 cursor-pointer"
-                    onClick={() => {
-                      router.push(
-                        `/dashboard/staff/orders/${currentOrder?.id}/items`
-                      );
-                    }}
-                  >
-                    Add New Item
-                  </button>
-                </p>
-              ) : (
-                <div className="max-h-96 overflow-y-auto">
-                  {" "}
-                  {/* Added max-height and overflow for scroll */}
-                  <ul className="space-y-4">
-                    {currentOrderItems.map((item) => (
-                      <li
-                        key={item.id}
-                        className="p-4 border border-gray-200 rounded-lg shadow-sm bg-gray-50"
-                      >
-                        <div className="flex items-center space-x-4">
-                          {item.packagePicture && (
-                            <img
-                              src={item.packagePicture}
-                              alt={item.packageName}
-                              className="w-16 h-16 object-cover rounded-md flex-shrink-0"
-                            />
-                          )}
-                          {item.pricingMethod === "WEIGHT_BASED" && (
-                            <div className="flex-grow">
-                              <p className="text-lg font-semibold text-gray-800">
-                                {item.packageName}
-                              </p>
-                              <p className="text-sm text-gray-600">
-                                Quantity: {item.weight} Kg
-                              </p>
-                              {item.priceRule?.basePrice && (
-                                <p className="text-sm text-gray-600">
-                                  Unit/Base Price: RWF{" "}
-                                  {item.priceRule.basePrice.toLocaleString()}
-                                </p>
-                              )}
-                              {item.priceRule?.pricePerKg && (
-                                <p className="text-sm text-gray-600">
-                                  Price Per Kg if More Than 1 Kg: RWF{" "}
-                                  {item.priceRule.pricePerKg.toLocaleString()}
-                                </p>
-                              )}
-                              <p className="text-sm text-gray-600">
-                                Total Price: RWF{" "}
-                                {item.totalAmount.toLocaleString()}
-                              </p>
-                              {item.notes && (
-                                <p className="text-sm text-gray-600 italic">
-                                  Notes: {item.notes}
-                                </p>
-                              )}
-                            </div>
-                          )}
-
-                          {item.pricingMethod === "ITEM_COUNT_BASED" && (
-                            <div className="flex-grow">
-                              <p className="text-lg font-semibold text-gray-800">
-                                {item.packageName}
-                              </p>
-                              <p className="text-sm text-gray-600">
-                                Items: {item.quantity} Items
-                              </p>
-                              {item.priceRule?.basePrice && (
-                                <p className="text-sm text-gray-600">
-                                  Unit/Base Price: RWF{" "}
-                                  {item.priceRule.basePrice.toLocaleString()}
-                                </p>
-                              )}
-                              {item.priceRule?.pricePerItem && (
-                                <p className="text-sm text-gray-600">
-                                  Price Per Item if More Than 1 Item: RWF{" "}
-                                  {item.priceRule.pricePerItem.toLocaleString()}
-                                </p>
-                              )}
-                              <p className="text-sm text-gray-600">
-                                Total Price: RWF{" "}
-                                {item.totalAmount.toLocaleString()}
-                              </p>
-
-                              {item.notes && (
-                                <p className="text-sm text-gray-600 italic">
-                                  Notes: {item.notes}
-                                </p>
-                              )}
-                            </div>
-                          )}
-
-                          {item.pricingMethod === "VOLUME_BASED" && (
-                            <div className="flex-grow">
-                              <p className="text-lg font-semibold text-gray-800">
-                                {item.packageName}
-                              </p>
-                              <p className="text-sm text-gray-600">
-                                Dimensions: {item.length} cm x {item.width} cm x{" "}
-                                {item.height} cm
-                              </p>
-                              <p className="text-sm text-gray-600">
-                                Weight: {item.weight} Kg
-                              </p>
-                              {item.priceRule?.basePrice && (
-                                <p className="text-sm text-gray-600">
-                                  Unit/Base Price: RWF{" "}
-                                  {item.priceRule.basePrice.toLocaleString()}
-                                </p>
-                              )}
-                              {item.priceRule?.pricePerVolume && (
-                                <p className="text-sm text-gray-600">
-                                  Price Per Volume cm³ : RWF{" "}
-                                  {item.priceRule.pricePerVolume.toLocaleString()}
-                                </p>
-                              )}
-                              <p className="text-sm text-gray-600">
-                                Total Price: RWF{" "}
-                                {item.totalAmount.toLocaleString()}
-                              </p>
-
-                              {item.notes && (
-                                <p className="text-sm text-gray-600 italic">
-                                  Notes: {item.notes}
-                                </p>
-                              )}
-                            </div>
-                          )}
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                  {/* add button for change */}
-                  <div className="flex justify-end mt-4">
+        <div className="mt-4">
+          <div className="max-w-7xl mx-auto px-2 sm:px-2 lg:px-3">
+            <DataTable
+              data={orders?.orders || []} // Use the fetched orders or an empty array
+              columns={columns}
+              pageSize={10}
+              searchable
+              pagination
+            />
+            {isOpen && (
+              <Modal
+                isOpen={isOpen}
+                onClose={closeModal}
+                title={`Order Items for ${currentCustomerName}`}
+                size="xxl"
+                showCloseButton={true}
+                closeOnOutsideClick={true}
+              >
+                {currentOrderItems.length === 0 ? (
+                  <p className="text-gray-600 text-center py-4">
+                    No order items for this customer.
                     <button
                       className="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 cursor-pointer"
                       onClick={() => {
                         router.push(
-                          `/dashboard/staff/orders/${currentOrderItems[0]?.orderId}/items`
+                          `/dashboard/staff/orders/${currentOrder?.id}/items`
                         );
                       }}
                     >
-                      Edit Order
+                      Add New Item
                     </button>
+                  </p>
+                ) : (
+                  <div className="max-h-96 overflow-y-auto">
+                    {" "}
+                    {/* Added max-height and overflow for scroll */}
+                    <ul className="space-y-4">
+                      {currentOrderItems.map((item) => (
+                        <li
+                          key={item.id}
+                          className="p-4 border border-gray-200 rounded-lg shadow-sm bg-gray-50"
+                        >
+                          <div className="flex items-center space-x-4">
+                            {item.packagePicture && (
+                              <img
+                                src={item.packagePicture}
+                                alt={item.packageName}
+                                className="w-16 h-16 object-cover rounded-md flex-shrink-0"
+                              />
+                            )}
+                            {item.pricingMethod === "WEIGHT_BASED" && (
+                              <div className="flex-grow">
+                                <p className="text-lg font-semibold text-gray-800">
+                                  {item.packageName}
+                                </p>
+                                <p className="text-sm text-gray-600">
+                                  Quantity: {item.weight} Kg
+                                </p>
+                                {item.priceRule?.basePrice && (
+                                  <p className="text-sm text-gray-600">
+                                    Unit/Base Price: RWF{" "}
+                                    {item.priceRule.basePrice.toLocaleString()}
+                                  </p>
+                                )}
+                                {item.priceRule?.pricePerKg && (
+                                  <p className="text-sm text-gray-600">
+                                    Price Per Kg if More Than 1 Kg: RWF{" "}
+                                    {item.priceRule.pricePerKg.toLocaleString()}
+                                  </p>
+                                )}
+                                <p className="text-sm text-gray-600">
+                                  Total Price: RWF{" "}
+                                  {item.totalAmount.toLocaleString()}
+                                </p>
+                                {item.notes && (
+                                  <p className="text-sm text-gray-600 italic">
+                                    Notes: {item.notes}
+                                  </p>
+                                )}
+                              </div>
+                            )}
+
+                            {item.pricingMethod === "ITEM_COUNT_BASED" && (
+                              <div className="flex-grow">
+                                <p className="text-lg font-semibold text-gray-800">
+                                  {item.packageName}
+                                </p>
+                                <p className="text-sm text-gray-600">
+                                  Items: {item.quantity} Items
+                                </p>
+                                {item.priceRule?.basePrice && (
+                                  <p className="text-sm text-gray-600">
+                                    Unit/Base Price: RWF{" "}
+                                    {item.priceRule.basePrice.toLocaleString()}
+                                  </p>
+                                )}
+                                {item.priceRule?.pricePerItem && (
+                                  <p className="text-sm text-gray-600">
+                                    Price Per Item if More Than 1 Item: RWF{" "}
+                                    {item.priceRule.pricePerItem.toLocaleString()}
+                                  </p>
+                                )}
+                                <p className="text-sm text-gray-600">
+                                  Total Price: RWF{" "}
+                                  {item.totalAmount.toLocaleString()}
+                                </p>
+
+                                {item.notes && (
+                                  <p className="text-sm text-gray-600 italic">
+                                    Notes: {item.notes}
+                                  </p>
+                                )}
+                              </div>
+                            )}
+
+                            {item.pricingMethod === "VOLUME_BASED" && (
+                              <div className="flex-grow">
+                                <p className="text-lg font-semibold text-gray-800">
+                                  {item.packageName}
+                                </p>
+                                <p className="text-sm text-gray-600">
+                                  Dimensions: {item.length} cm x {item.width} cm
+                                  x {item.height} cm
+                                </p>
+                                <p className="text-sm text-gray-600">
+                                  Weight: {item.weight} Kg
+                                </p>
+                                {item.priceRule?.basePrice && (
+                                  <p className="text-sm text-gray-600">
+                                    Unit/Base Price: RWF{" "}
+                                    {item.priceRule.basePrice.toLocaleString()}
+                                  </p>
+                                )}
+                                {item.priceRule?.pricePerVolume && (
+                                  <p className="text-sm text-gray-600">
+                                    Price Per Volume cm³ : RWF{" "}
+                                    {item.priceRule.pricePerVolume.toLocaleString()}
+                                  </p>
+                                )}
+                                <p className="text-sm text-gray-600">
+                                  Total Price: RWF{" "}
+                                  {item.totalAmount.toLocaleString()}
+                                </p>
+
+                                {item.notes && (
+                                  <p className="text-sm text-gray-600 italic">
+                                    Notes: {item.notes}
+                                  </p>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                    {/* add button for change */}
+                    <div className="flex justify-end mt-4">
+                      <button
+                        className="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 cursor-pointer"
+                        onClick={() => {
+                          router.push(
+                            `/dashboard/staff/orders/${currentOrderItems[0]?.orderId}/items`
+                          );
+                        }}
+                      >
+                        Edit Order
+                      </button>
+                    </div>
                   </div>
+                )}
+              </Modal>
+            )}
+            {EditModal && (
+              <Modal
+                isOpen={EditModal}
+                onClose={closeEditModal}
+                title="Create New Order"
+                size="xl"
+                showCloseButton={true}
+                closeOnOutsideClick={true}
+              >
+                <ReusableForm<updateForm>
+                  fields={[
+                    {
+                      name: "customerName",
+                      label: "Customer Name",
+                      required: true,
+                      colSpan: 1,
+                    },
+                    {
+                      name: "customerPhone",
+                      label: "Customer Phone",
+                      required: true,
+                      colSpan: 1,
+                    },
+                    {
+                      name: "recipientName",
+                      label: "Recipient Name",
+                      required: true,
+                      colSpan: 1,
+                      type: "text",
+                    },
+                    {
+                      name: "deliveryType",
+                      label: "Delivery Type",
+                      type: "select",
+                      options: deliveryTypes,
+                      colSpan: 1,
+                      required: true,
+                    },
+                    {
+                      name: "originWarehouseId",
+                      label: "Origin Warehouse",
+                      type: "select",
+                      options: OriginWarehouse,
+                      colSpan: 1,
+                      required: true,
+                    },
+                    {
+                      name: "destinationWarehouseId",
+                      label: "Destination Warehouse",
+                      type: "select",
+                      options: DestinationWarehouse,
+                      colSpan: 1,
+                      required: true,
+                    },
+                    {
+                      name: "destinationAddress",
+                      label: "Destination Address",
+                      type: "text",
+
+                      colSpan: 2,
+                    },
+                  ]}
+                  initialValues={{
+                    customerName: currentOrder?.customerName || "",
+                    customerPhone: currentOrder?.customerPhone || "",
+                    recipientName: currentOrder?.recipientName || "",
+                    deliveryType: currentOrder?.deliveryType || "",
+                    originWarehouseId: currentOrder?.originWarehouseId || "",
+                    destinationWarehouseId:
+                      currentOrder?.destinationWarehouseId || "",
+                    destinationAddress: currentOrder?.destinationAddress || "",
+                  }}
+                  onSubmit={handleUpdateOrders}
+                  layout="grid-2"
+                  gridGap="gap-4"
+                  size="full"
+                />
+              </Modal>
+            )}
+
+            {/* modal for change status */}
+            {StatusModal && (
+              <Modal
+                isOpen={StatusModal}
+                onClose={closeStatusModal}
+                title={`Change Status`}
+                size="sm"
+                showCloseButton={true}
+                closeOnOutsideClick={true}
+              >
+                <ReusableForm<Status>
+                  fields={[
+                    {
+                      name: "status",
+                      label: "Status",
+                      type: "select",
+                      options: orderStatus,
+                      colSpan: 2,
+                      required: true,
+                    },
+                  ]}
+                  initialValues={{
+                    status: (currentOrder?.status as OrderStatus) || "PENDING",
+                  }}
+                  onSubmit={handleUpdateOrderStatus}
+                  layout="grid-2"
+                  gridGap="gap-4"
+                  size="full"
+                />
+              </Modal>
+            )}
+
+            {PrintModal && (
+              <Modal
+                isOpen={PrintModal}
+                onClose={closePrintModal}
+                title={`Print`}
+                size="full"
+                showCloseButton={true}
+                closeOnOutsideClick={true}
+              >
+                <div className="flex flex-col items-center justify-center">
+                  <button className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
+                    Print
+                  </button>
                 </div>
-              )}
-            </Modal>
-          )}
-          {EditModal && (
-            <Modal
-              isOpen={EditModal}
-              onClose={closeEditModal}
-              title="Create New Order"
-              size="xl"
-              showCloseButton={true}
-              closeOnOutsideClick={true}
-            >
-              <ReusableForm<updateForm>
-                fields={[
-                  {
-                    name: "customerName",
-                    label: "Customer Name",
-                    required: true,
-                    colSpan: 1,
-                  },
-                  {
-                    name: "customerPhone",
-                    label: "Customer Phone",
-                    required: true,
-                    colSpan: 1,
-                  },
-                  {
-                    name: "recipientName",
-                    label: "Recipient Name",
-                    required: true,
-                    colSpan: 1,
-                    type: "text",
-                  },
-                  {
-                    name: "deliveryType",
-                    label: "Delivery Type",
-                    type: "select",
-                    options: deliveryTypes,
-                    colSpan: 1,
-                    required: true,
-                  },
-                  {
-                    name: "originWarehouseId",
-                    label: "Origin Warehouse",
-                    type: "select",
-                    options: OriginWarehouse,
-                    colSpan: 1,
-                    required: true,
-                  },
-                  {
-                    name: "destinationWarehouseId",
-                    label: "Destination Warehouse",
-                    type: "select",
-                    options: DestinationWarehouse,
-                    colSpan: 1,
-                    required: true,
-                  },
-                  {
-                    name: "destinationAddress",
-                    label: "Destination Address",
-                    type: "text",
+              </Modal>
+            )}
 
-                    colSpan: 2,
-                  },
-                ]}
-                initialValues={{
-                  customerName: currentOrder?.customerName || "",
-                  customerPhone: currentOrder?.customerPhone || "",
-                  recipientName: currentOrder?.recipientName || "",
-                  deliveryType: currentOrder?.deliveryType || "",
-                  originWarehouseId: currentOrder?.originWarehouseId || "",
-                  destinationWarehouseId:
-                    currentOrder?.destinationWarehouseId || "",
-                  destinationAddress: currentOrder?.destinationAddress || "",
-                }}
-                onSubmit={handleUpdateOrders}
-                layout="grid-2"
-                gridGap="gap-4"
-                size="full"
+            {showPreview && (
+              <LabelPreview
+                orders={
+                  orders?.orders?.filter((order) =>
+                    selectedOrders.includes(order.id.toString())
+                  ) ?? []
+                }
+                onPrint={handlePrint}
+                onClose={() => setShowPreview(false)}
+                // deliveryCompany="QuickShip Logistics"
               />
-            </Modal>
-          )}
-
-          {/* modal for change status */}
-          {StatusModal && (
-            <Modal
-              isOpen={StatusModal}
-              onClose={closeStatusModal}
-              title={`Change Status`}
-              size="sm"
-              showCloseButton={true}
-              closeOnOutsideClick={true}
-            >
-              <ReusableForm<Status>
-                fields={[
-                  {
-                    name: "status",
-                    label: "Status",
-                    type: "select",
-                    options: orderStatus,
-                    colSpan: 2,
-                    required: true,
-                  },
-                ]}
-                initialValues={{
-                  status: (currentOrder?.status as OrderStatus) || "PENDING",
-                }}
-                onSubmit={handleUpdateOrderStatus}
-                layout="grid-2"
-                gridGap="gap-4"
-                size="full"
-              />
-            </Modal>
-          )}
-
-          {PrintModal && (
-            <Modal
-              isOpen={PrintModal}
-              onClose={closePrintModal}
-              title={`Print`}
-              size="full"
-              showCloseButton={true}
-              closeOnOutsideClick={true}
-            >
-              <div className="flex flex-col items-center justify-center">
-                <button className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
-                  Print
-                </button>
-              </div>
-            </Modal>
-          )}
-
-          {showPreview && (
-            <LabelPreview
-              orders={
-                orders?.filter((order) =>
-                  selectedOrders.includes(order.id.toString())
-                ) ?? []
-              }
-              onPrint={handlePrint}
-              onClose={() => setShowPreview(false)}
-              // deliveryCompany="QuickShip Logistics"
-            />
-          )}
-
-          {isPrinting && (
-            <div className="print-container">
-              {selectedOrders.map((orderId) => {
-                const order = orders?.find((o) => o.id.toString() === orderId);
-                return order ? (
-                  <PrintableLabel
-                    key={orderId}
-                    order={order as Order}
-                    // deliveryCompany="QuickShip Logistics"
-                  />
-                ) : null;
-              })}
-            </div>
-          )}
+            )}
+          </div>
         </div>
-      </div>
-    </main>
+      </main>
+
+      {isPrinting && (
+        <div className="print-container">
+          {selectedOrders.map((orderId) => {
+            const order = orders?.orders.find((o) => o.id.toString() === orderId);
+            return order ? (
+              <PrintableLabel
+                key={orderId}
+                order={order as Order}
+                // deliveryCompany="QuickShip Logistics"
+              />
+            ) : null;
+          })}
+        </div>
+      )}
+    </>
   );
 }

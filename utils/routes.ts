@@ -29,7 +29,16 @@ export const myRoutes = {
             get_all_incomming_to_warehouse: '/orders/incomming/warehouse',
             get_all_outgoint_to_warehouse: '/orders/outgoing/warehouse',
             // get invoice
-            get_invoice: '/orders/invoice'
+            get_invoice: '/orders/invoice',
+            recent_orders: '/orders/all/recent',
+            total_orders: '/orders/total/7d',
+            total_revenues:'/orders/revenue/7d',
+            avg_deliveries: '/orders/average-delivered/7d',
+            // partner
+            recent_orders_partner: '/orders/all/recent/partner',
+            total_orders_partner: '/orders/total/7d/partner',
+            total_revenues_partner:'/orders/revenue/7d/partner',
+            avg_deliveries_partner: '/orders/average-delivered/7d/partner'
         },
         //for delivery
         delivery: {
@@ -53,8 +62,19 @@ export const myRoutes = {
         },
         pricingPackage: {
             get_all_pricing_package: '/package-pricings'
-        }
-
+        },
+        user_payments: {
+            get_all_user_payment_methods: '/user-payment-methods/get-all',
+            payment_providers:'/user-payment-methods/payment-provider',
+            user_transactions: '/user-payment-methods/transactions',
+            partner_transactions: '/user-payment-methods/partner-transactions'
+        },
+        admin_payments: {
+            get_all_providers: '/admin-payments/providers',
+            get_system_settings: '/admin-payments/settings',
+            get_user_transactions: '/admin-payments/user-transactions',
+            get_admin_transactions_logs: '/admin-payment-methods/transactions/logs'
+        },
     },
     // this is post path
     post: {
@@ -104,6 +124,14 @@ export const myRoutes = {
         },
         pricingPackage: {
             create_pricing_package: '/package-pricings'
+        },
+        user_payments: {
+            add_payment_method: '/user-payment-methods/add-payment-method',
+            update_payment_method: 'user-payment-methods/update-payment-method'
+        },
+        admin_payments: {
+            create_provider: '/admin-payments/providers/create',
+            create_system_setting: '/admin-payments/settings/create'
         }
     },
     // this is put path
@@ -137,6 +165,10 @@ export const myRoutes = {
         },
         pricingPackage: {
             update_pricing_package: '/package-pricings'
+        },
+        admin_payments: {
+            update_provider: '/admin-payments/providers/update',
+            update_system_setting: '/admin-payments/settings/update'
         }
     },
     // this is delete path

@@ -9,7 +9,7 @@ import { useApi } from "@/lib/hooks/api-hooks";
 
 export default function InprogressOrderPage() {
   const {useApiQuery } = useApi();
-  const { data:orders, isLoading, isError } = useApiQuery<Order[]>(["orders"],'/orders');
+  const { data:orders, isLoading, isError } = useApiQuery<newOrderPag>(["orders"],'/orders');
   const { isOpen, openModal, closeModal } = useModal();
   // State to hold the order items of the currently viewed order
   const [currentOrderItems, setCurrentOrderItems] = useState<OrderItem[]>([]);
@@ -64,7 +64,7 @@ export default function InprogressOrderPage() {
   };
 
   // filter orders to only show those with status "IN_PROGRESS"
-  const in_progress = orders?.filter(order => (order.status === "PROCESSING" || order.status === "PENDING"));
+  const in_progress = orders?.orders?.filter(order => (order.status === "PROCESSING" || order.status === "PENDING"));
   return (
     <main className="flex-1 relative pb-8 z-0 overflow-y-auto">
       <div className="bg-white shadow">

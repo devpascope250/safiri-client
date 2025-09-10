@@ -50,7 +50,7 @@ export default function OrderPage() {
     data: orders,
     isLoading,
     error,
-  } = useApiQuery<Order[]>(["orders"], "/orders", {
+  } = useApiQuery<newOrderPag>(["orders"], "/orders", {
     enabled: true, // Ensure this runs on component mount
     refetchOnWindowFocus: false, // Optional: prevents refetching on window focus
     refetchOnReconnect: true, // Optional: refetches when the user reconnects
@@ -241,13 +241,13 @@ export default function OrderPage() {
       <div className="mt-4">
         <div className="max-w-7xl mx-auto px-2 sm:px-2 lg:px-3">
           <DataTable
-            data={orders || []} // Use the fetched orders or an empty array
+            data={orders?.orders || []} // Use the fetched orders or an empty array
             columns={columns}
             pageSize={10}
             searchable
             pagination
           />
-          <Modal
+          {isOpen &&<Modal
             isOpen={isOpen}
             onClose={closeModal}
             title={`Order Items for ${currentCustomerName}`}
@@ -324,7 +324,9 @@ export default function OrderPage() {
               </div>
             )}
           </Modal>
-          <Modal
+          }
+          
+          {EditModal && <Modal
             isOpen={EditModal}
             onClose={closeEditModal}
             title="Create New Order"
@@ -393,10 +395,13 @@ export default function OrderPage() {
               gridGap="gap-4"
               size="full"
             />
-          </Modal>
+          </Modal>}
+          
 
           {/* modal for change status */}
-          <Modal
+          {
+            StatusModal &&
+            <Modal
             isOpen={StatusModal}
             onClose={closeStatusModal}
             title={`Change Status`}
@@ -423,6 +428,8 @@ export default function OrderPage() {
               gridGap="gap-4"
               size="full"/>
               </Modal>
+          }
+          
                
         </div>
       </div>

@@ -6,10 +6,11 @@ import { PlusIcon } from "@heroicons/react/24/outline";
 import Link from "next/link";
 import React, { useState } from "react"; // Import useState
 import { useApi } from "@/lib/hooks/api-hooks";
+import { deliveryTypes } from "@/utils/u_status";
 
 export default function InprogressOrderPage() {
   const {useApiQuery } = useApi();
-  const { data:orders, isLoading, isError } = useApiQuery<Order[]>(["orders"],'/orders');
+  const { data:orders, isLoading, isError } = useApiQuery<newOrderPag>(["orders"],'/orders');
   const { isOpen, openModal, closeModal } = useModal();
   // State to hold the order items of the currently viewed order
   const [currentOrderItems, setCurrentOrderItems] = useState<OrderItem[]>([]);
@@ -21,7 +22,15 @@ export default function InprogressOrderPage() {
     { header: "Customer", accessor: "customerName", sortable: true },
     { header: "Phone", accessor: "customerPhone", sortable: true },
     { header: "Amount", accessor: "totalAmount", sortable: true },
-    { header: "Type", accessor: "deliveryType", sortable: true },
+    { header: "Type", accessor: "deliveryType", sortable: true, 
+       render: (type: string) => (
+              <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full`}>
+                {
+                  deliveryTypes.find((ty) => ty.value === type)?.label
+                }
+              </span>
+            )
+     },
     { header: "Origin", accessor: "originWarehouse", sortable: true },
     { header: "Destination", accessor: "destinationWarehouse", sortable: true },
     {
@@ -64,7 +73,7 @@ export default function InprogressOrderPage() {
   };
 
   // filter orders to only show those with status "IN_PROGRESS"
-  const in_progress = orders?.filter(order => (order.status === "PROCESSING" || order.status === "PENDING"));
+  const in_progress = orders?.orders?.filter(order => (order.status === "PROCESSING" || order.status === "PENDING"));
   return (
     <main className="flex-1 relative pb-8 z-0 overflow-y-auto">
       <div className="bg-white shadow">

@@ -9,14 +9,11 @@ import { useAuth } from '@/context/AuthContext'; // Assuming you have an AuthCon
 import Head from 'next/head';
 export default function LoginPage() {
    const router = useRouter();
-
    const { login, user, loading } = useAuth();
-
       useEffect(() => {
          if (user && !loading) {
-           router.push('/dashboard'); // Redirect to dashboard if user is already logged in
+         return userRedirect(user?.userType ?? "PARTNER_STAFF");
          }
-   
      }, [user, loading, router]);
    
      
@@ -31,14 +28,31 @@ export default function LoginPage() {
   }),
   onSubmit: async(values) => {
     try {
-      await login(values.email, values.password);
-      window.location.href = '/dashboard'; // Redirect to dashboard after successful login
+    const loggedInUser =  await login(values.email, values.password);
+      userRedirect(user?.userType ?? "PARTNER_STAFF");
     } catch (error) {
       const errorMessage = (error instanceof Error && error.message) ? error.message : 'Login failed';
       formIk.setErrors({ email: errorMessage }); // Set form errors if login fails
     }
   },
  });
+
+function userRedirect(userTyp: userType) {
+  // use switch
+  switch (userTyp) {
+    case "ADMIN":
+      window.location.href = "/dashboard/admin";
+      break;
+    case "PARTNER_ADMIN":
+      window.location.href = "/dashboard/partner";
+      break;
+    case "PARTNER_STAFF":
+      window.location.href = "/dashboard/staff";
+      break;
+    default:
+      window.location.href = "/";
+  }
+ }
 
   if (!user && loading) {
        return (
@@ -50,6 +64,10 @@ export default function LoginPage() {
          </div>
        );
      }
+
+  if(user && !loading){
+    return userRedirect(user.userType);
+  }
 
   return (
     <>

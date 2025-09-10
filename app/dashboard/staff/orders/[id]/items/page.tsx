@@ -3,19 +3,18 @@ import { ReusableForm } from "@/components/ReusableForm"; // Adjust path as need
 import { ArrowLeftIcon, XCircleIcon } from "@heroicons/react/24/outline"; // Import XCircleIcon for remove
 import Link from "next/link";
 import React, { useState, useEffect } from "react"; // Import useEffect
-import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
-import {useRouter} from 'next/navigation';
+import { useRouter } from "next/navigation";
 import { useParams } from "next/navigation";
 import toast from "react-hot-toast";
 import { useApi } from "@/lib/hooks/api-hooks"; // Adjust path as needed
 import { useAuth } from "@/context/AuthContext";
 import { myRoutes } from "@/utils/routes";
 import Invoice from "@/components/Invoice";
-import { paymentMethods } from "@/utils/u_status";
 import AlertService from "@/lib/alert.service";
 import Modal from "@/components/Modal";
 import useModal from "@/hooks/useModal";
+import { useFormik } from "formik";
 // --- Type Definitions for Form and Items ---
 interface PackageFormValues {
   packageTypeId: string;
@@ -33,9 +32,13 @@ interface PackageFormValues {
 export default function UsersPage() {
   const { user } = useAuth();
   const orderId = useParams()?.id!;
- const router = useRouter();
- const {isOpen, closeModal, openModal} = useModal();
- const {isOpen: isInvoiceOpen, closeModal: closeInvoiceModal, openModal: openInvoiceModal} = useModal();
+  const router = useRouter();
+  const { isOpen, closeModal, openModal } = useModal();
+  const {
+    isOpen: isInvoiceOpen,
+    closeModal: closeInvoiceModal,
+    openModal: openInvoiceModal,
+  } = useModal();
   const formRef = React.useRef<{ resetForm: () => void }>(null);
   // Get the order ID from the URL parameters
   const { useApiPost, useApiQuery, useApiDelete, queryClient, api } = useApi(); // Custom hook for API calls
@@ -59,6 +62,12 @@ export default function UsersPage() {
   // State to control initial values for form reset
   const [currentFormValues, setCurrentFormValues] =
     useState<PackageFormValues>(initialFormValues);
+      
+      // Fetch user payment information
+      const { data: paymentProvider, isLoading: loadingMethods } = useApiQuery<PaymentProvider[]>(
+        ['user-payment-provider'],
+        myRoutes.get.user_payments.payment_providers
+      );
 
   const { mutateAsync, isPending } = useApiPost(
     ["order-item"],
@@ -146,282 +155,87 @@ export default function UsersPage() {
     `${myRoutes?.get?.pachageType.all_active_package_type_order}/${orderId}`
   );
 
+  const PaymentSchema = Yup.object().shape({
+    paymentMethod: Yup.string().required("Payment method is required"),
+    phoneNumber: Yup.number().when("paymentMethod", {
+      is: "MOBILE_MONEY",
+      then: (schema) =>
+        schema
+          .required("Phone number is required"),
+      otherwise: (schema) => schema.notRequired(),
+    }),
+    bankAccount: Yup.string().when("paymentMethod", {
+      is: "BANK_TRANSFER",
+      then: (schema) =>
+        schema
+          .required("Bank account is required"),
+          // .min(6, "Bank account must be at least 6 digits"),
+      otherwise: (schema) => schema.notRequired(),
+    }),
+  });
 
-
-    const PaymentSchema = Yup.object().shape({
-      paymentMethod: Yup.string().required("Payment method is required"),
-      phoneNumber: Yup.string().when("paymentMethod", {
-        is: "MOBILE_MONEY",
-        then: (schema) =>
-          schema
-            .required("Phone number is required")
-            .matches(/^07\d{8}$/, "Enter a valid Rwandan phone number"),
-        otherwise: (schema) => schema.notRequired(),
-      }),
-      bankAccount: Yup.string().when("paymentMethod", {
-        is: "BANK_TRANSFER",
-        then: (schema) =>
-          schema
-            .required("Bank account is required")
-            .min(6, "Bank account must be at least 6 digits"),
-        otherwise: (schema) => schema.notRequired(),
-      }),
-      cardNumber: Yup.string().when("paymentMethod", {
-        is: "CARD",
-        then: (schema) =>
-          schema
-            .required("Card number is required")
-            .matches(/^\d{16}$/, "Card number must be 16 digits"),
-        otherwise: (schema) => schema.notRequired(),
-      }),
-      cardExpiry: Yup.string().when("paymentMethod", {
-        is: "CARD",
-        then: (schema) =>
-          schema
-            .required("Expiry date is required")
-            .matches(/^(0[1-9]|1[0-2])\/\d{2}$/, "Format MM/YY"),
-        otherwise: (schema) => schema.notRequired(),
-      }),
-      cardCVC: Yup.string().when("paymentMethod", {
-        is: "CARD",
-        then: (schema) =>
-          schema
-            .required("CVC is required")
-            .matches(/^\d{3,4}$/, "CVC must be 3 or 4 digits"),
-        otherwise: (schema) => schema.notRequired(),
-      }),
-    });
-  
-    function PaymentForm({ onSubmit }: { onSubmit: (values: any) => void }) {
-      return (
-        <Formik
-          initialValues={{
-            paymentMethod: "",
-            phoneNumber: "",
-            bankAccount: "",
-            cardNumber: "",
-            cardExpiry: "",
-            cardCVC: "",
-          }}
-          validationSchema={PaymentSchema}
-          onSubmit={onSubmit}
-        >
-          {({ values }) => (
-            <Form className="space-y-6 bg-white p-8 rounded-xl shadow-lg max-w-md mx-auto">
-              <h2 className="text-2xl font-bold text-gray-800 mb-6 text-center">
-                Payment Details
-              </h2>
-  
-              {/* Payment Method */}
-              <div className="space-y-2">
-                <label className="block text-sm font-medium text-gray-700">
-                  Payment Method
-                </label>
-                <Field
-                  as="select"
-                  name="paymentMethod"
-                  className="block w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all shadow-sm"
-                >
-                  <option value="">Select payment method</option>
-                  {paymentMethods.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </Field>
-                <ErrorMessage
-                  name="paymentMethod"
-                  component="div"
-                  className="text-red-500 text-xs mt-1 pl-1"
-                />
-              </div>
-  
-              {/* Mobile Money */}
-              {values.paymentMethod === "mobile_money" && (
-                <div className="space-y-2">
-                  <label className="block text-sm font-medium text-gray-700">
-                    Phone Number
-                  </label>
-                  <div className="relative">
-                    <span className="absolute left-3 top-3 text-gray-500">
-                      +250
-                    </span>
-                    <Field
-                      name="phoneNumber"
-                      type="text"
-                      placeholder="7xxxxxxxx"
-                      className="w-full pl-14 pr-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all"
-                    />
-                  </div>
-                  <ErrorMessage
-                    name="phoneNumber"
-                    component="div"
-                    className="text-red-500 text-xs mt-1 pl-1"
-                  />
-                </div>
-              )}
-  
-              {/* Bank Transfer */}
-              {values.paymentMethod === "bank" && (
-                <div className="space-y-2">
-                  <label className="block text-sm font-medium text-gray-700">
-                    Bank Account
-                  </label>
-                  <Field
-                    name="bankAccount"
-                    type="text"
-                    placeholder="Enter bank account number"
-                    className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all"
-                  />
-                  <ErrorMessage
-                    name="bankAccount"
-                    component="div"
-                    className="text-red-500 text-xs mt-1 pl-1"
-                  />
-                </div>
-              )}
-  
-              {/* Card Payment */}
-              {values.paymentMethod === "card" && (
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <label className="block text-sm font-medium text-gray-700">
-                      Card Number
-                    </label>
-                    <Field
-                      name="cardNumber"
-                      type="text"
-                      placeholder="1234 5678 9012 3456"
-                      className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all"
-                    />
-                    <ErrorMessage
-                      name="cardNumber"
-                      component="div"
-                      className="text-red-500 text-xs mt-1 pl-1"
-                    />
-                  </div>
-  
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <label className="block text-sm font-medium text-gray-700">
-                        Expiry (MM/YY)
-                      </label>
-                      <Field
-                        name="cardExpiry"
-                        type="text"
-                        placeholder="MM/YY"
-                        className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all"
-                      />
-                      <ErrorMessage
-                        name="cardExpiry"
-                        component="div"
-                        className="text-red-500 text-xs mt-1 pl-1"
-                      />
-                    </div>
-  
-                    <div className="space-y-2">
-                      <label className="block text-sm font-medium text-gray-700">
-                        CVC
-                      </label>
-                      <Field
-                        name="cardCVC"
-                        type="text"
-                        placeholder="•••"
-                        className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all"
-                      />
-                      <ErrorMessage
-                        name="cardCVC"
-                        component="div"
-                        className="text-red-500 text-xs mt-1 pl-1"
-                      />
-                    </div>
-                  </div>
-                </div>
-              )}
-  
-              {/* Submit Button */}
-              <button
-                type="submit"
-                disabled={isPayOrderPending}
-                className={`w-full mt-6 px-6 py-3 bg-indigo-600 text-white font-medium rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors shadow-md ${
-                  isPayOrderPending
-                    ? "opacity-75 cursor-not-allowed"
-                    : "cursor-pointer"
-                }`}
-              >
-                {isPayOrderPending ? (
-                  <div className="flex items-center justify-center space-x-2">
-                    <svg
-                      className="animate-spin h-5 w-5 text-white"
-                      xmlns="http://www.w3.org/2000/svg"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                    >
-                      <circle
-                        className="opacity-25"
-                        cx="12"
-                        cy="12"
-                        r="10"
-                        stroke="currentColor"
-                        strokeWidth="4"
-                      ></circle>
-                      <path
-                        className="opacity-75"
-                        fill="currentColor"
-                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                      ></path>
-                    </svg>
-                    <span>Processing...</span>
-                  </div>
-                ) : (
-                  "Complete Payment"
-                )}
-              </button>
-  
-              <p className="text-xs text-gray-500 text-center mt-4">
-                Your payment information is securely encrypted
-              </p>
-            </Form>
-          )}
-        </Formik>
-      );
-    }
-  
-    // handle payment
-  
-    const { mutateAsync: payOrder, isPending: isPayOrderPending } = useApiPost(
-      ["orders"],
-      `${myRoutes.post.orders.pay_order}/${orderId}`,
-      {
-        onSuccess: async (data) => {
-          const result = AlertService.confirm({
-            title: "Payment Successful",
-            text: "Your order has been successfully paid.",
-            icon: "success",
-            confirmButtonText: "View Order",
-          });
-          // send sms
-          await api.post(`${myRoutes.post.sms.send_sms}`, {
-            message: `Your order has been successfully paid.`,
-            to: "+250736781948",
-          });
-  
-          if ((await result).isConfirmed) {
-            router.push("/dashboard/staff/orders/out-going");
-          }
-        },
-        onError: (error) => {
-          AlertService.error(
-            error?.fullMessage || error?.message || "Payment Failed"
-          );
-        },
+  const formIkSub = useFormik({
+    initialValues: {
+      phoneNumber: "",
+      paymentMethod: "",
+      bankAccount: "",
+    },
+    validationSchema: PaymentSchema,
+    onSubmit: async (values) => {
+      if(values.paymentMethod === "BANK_TRANSFER"){
+        values.phoneNumber = "";
+        await payOrder(values);
+      }else if(values.paymentMethod === "MOBILE_MONEY"){
+        values.bankAccount = "";
+        await payOrder(values);
+      }else{
+        values.phoneNumber = "";
+        values.bankAccount = "";
+        await payOrder(values);
       }
-    );
-  
-  
-  
-    const { data: invoiceData} = useApiQuery(['order-invoice'], `${myRoutes.get.orders.get_invoice}/${orderId}`);
-  
+      // Handle form submission
+      console.log("Form submitted with values:", values);
+    },
+  });
+
+  // handle payment
+interface PaymentResponse {
+  message: string;
+}
+  const { mutateAsync: payOrder, isPending: isPayOrderPending } = useApiPost<PaymentResponse>(
+    ["orders"],
+    `${myRoutes.post.orders.pay_order}/${orderId}`,
+    {
+      onSuccess: async (data) => {
+        const result = AlertService.confirm({
+          title: "Payment Successful",
+          text: data.message,
+          icon: "success",
+          confirmButtonText: "View Order",
+        });
+        // // send sms
+        // await api.post(`${myRoutes.post.sms.send_sms}`, {
+        //   message: `Your order has been successfully paid.`,
+        //   to: "+250736781948",
+        // });
+
+        if ((await result).isConfirmed) {
+          router.push("/dashboard/staff/orders/out-going");
+        }
+      },
+      onError: (error) => {
+        AlertService.error(
+          error?.fullMessage || error?.message || "Payment Failed"
+        );
+      },
+    }
+  );
+
+  const { data: invoiceData } = useApiQuery(
+    ["order-invoice"],
+    `${myRoutes.get.orders.get_invoice}/${orderId}`
+  );
+
   return (
     <main className="flex-1 relative pb-8 z-0 overflow-y-auto">
       <div className="bg-white shadow">
@@ -473,7 +287,6 @@ export default function UsersPage() {
                       const selectedp = packageTypes?.find(
                         (item) => item.id === value
                       );
-                      console.log(selectedp);
                       setSelectedPackagePricing(
                         (selectedp?.priceRules as PricingPackage[]) ?? null
                       );
@@ -671,7 +484,7 @@ export default function UsersPage() {
                                 Total Price: RWF{" "}
                                 {item.totalAmount.toLocaleString()}
                               </p>
-                              
+
                               {item.notes && (
                                 <p className="text-sm text-gray-600 italic">
                                   Notes: {item.notes}
@@ -708,7 +521,7 @@ export default function UsersPage() {
                                 Total Price: RWF{" "}
                                 {item.totalAmount.toLocaleString()}
                               </p>
-                             
+
                               {item.notes && (
                                 <p className="text-sm text-gray-600 italic">
                                   Notes: {item.notes}
@@ -731,7 +544,7 @@ export default function UsersPage() {
               {(orderItems as OrderItem[])?.length > 0 && (
                 <div className="mt-6 pt-4 border-t border-gray-200 flex justify-end gap-4">
                   {/* invoice Button */}
-                 
+
                   <button
                     type="button"
                     onClick={() => {
@@ -770,7 +583,7 @@ export default function UsersPage() {
                       "Click To Pay"
                     )}
                   </button>
-                   <button
+                  <button
                     type="button"
                     onClick={() => {
                       openInvoiceModal();
@@ -783,35 +596,156 @@ export default function UsersPage() {
               )}
             </div>
 
-
             {/* // payment modal */}
-            
-                        {isOpen && (
-                          <Modal
-                            isOpen={isOpen}
-                            onClose={closeModal}
-                            title="Payment"
-                            showCloseButton={true}
-                            size="xxl"
-                          >
-                            <PaymentForm
-                              onSubmit={async (values) => {
-                                await payOrder(values);
-                              }}
-                            />
-                          </Modal>
-                        )}
-                        {isInvoiceOpen && (
-                          <Modal
-                            isOpen={isInvoiceOpen}
-                            onClose={closeInvoiceModal}
-                            title="Invoice"
-                            showCloseButton={true}
-                            size="xxl"
-                          >
-                            <Invoice invoice={invoiceData as any} />
-                          </Modal>
-                        )}
+
+            {isOpen && (
+              <Modal
+                isOpen={isOpen}
+                onClose={closeModal}
+                title="Payment"
+                showCloseButton={true}
+                size="xxl"
+              >
+                <form
+                  onSubmit={formIkSub.handleSubmit}
+                  className="space-y-6 bg-white p-8 rounded-xl shadow-lg max-w-md mx-auto"
+                >
+                  <h2 className="text-2xl font-bold text-gray-800 mb-6 text-center">
+                    Payment Details
+                  </h2>
+
+                  {/* Payment Method */}
+                  <div className="space-y-2">
+                    <label className="block text-sm font-medium text-gray-700">
+                      Payment Method
+                    </label>
+                    <select
+                      name="paymentMethod"
+                      className="block w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all shadow-sm"
+                      value={formIkSub.values.paymentMethod}
+                      onChange={formIkSub.handleChange}
+                    >
+                      <option value="">Select payment method</option>
+                      {paymentProvider?.map((opt) => (
+                        <option key={opt.name} value={opt.paymentMethod}>
+                          {opt.name}
+                        </option>
+                      ))}
+                    </select>
+                    {formIkSub.errors.paymentMethod && (
+                      <div className="text-red-500 text-xs mt-1 pl-1">
+                        {formIkSub.errors.paymentMethod}
+                      </div>
+                    )}
+                  </div>
+                  {(formIkSub.values.paymentMethod as PaymentMethod) ===
+                    "MOBILE_MONEY" && (
+                    <div className="space-y-2">
+                      <img src="/momo_mtna.png" alt="momo" className="w-20 mx-auto" />
+                      <label className="block text-sm font-medium text-gray-700">
+                        Phone Number
+                      </label>
+                      <div className="relative">
+                        <span className="absolute left-3 top-3 text-gray-500">
+                          +250
+                        </span>
+                        <input
+                          name="phoneNumber"
+                          value={formIkSub.values.phoneNumber}
+                          onChange={formIkSub.handleChange}
+                          type="number"
+                          placeholder="7xxxxxxxx"
+                          className="w-full pl-14 pr-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all"
+                        />
+                      </div>
+                      {formIkSub.errors.phoneNumber && (
+                        <div className="text-red-500 text-xs mt-1 pl-1">
+                          {formIkSub.errors.phoneNumber}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {(formIkSub.values.paymentMethod as PaymentMethod) ===
+                    "BANK_TRANSFER" && (
+                    <div className="space-y-2">
+                      <label className="block text-sm font-medium text-gray-700">
+                        E-Pay
+                      </label>
+                      <div className="relative">
+                        <input
+                          name="bankAccount"
+                          value={formIkSub.values.bankAccount}
+                          onChange={formIkSub.handleChange}
+                          type="number"
+                          placeholder="Username"
+                          className="w-full pl-3 pr-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all"
+                        />
+                      </div>
+                      {formIkSub.errors.bankAccount && (
+                        <div className="text-red-500 text-xs mt-1 pl-1">
+                          {formIkSub.errors.bankAccount}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Submit Button */}
+                  <button
+                    type="submit"
+                    disabled={isPayOrderPending}
+                    className={`w-full mt-6 px-6 py-3 bg-indigo-600 text-white font-medium rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors shadow-md ${
+                      isPayOrderPending
+                        ? "opacity-75 cursor-not-allowed"
+                        : "cursor-pointer"
+                    }`}
+                  >
+                    {isPayOrderPending ? (
+                      <div className="flex items-center justify-center space-x-2">
+                        <svg
+                          className="animate-spin h-5 w-5 text-white"
+                          xmlns="http://www.w3.org/2000/svg"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                        >
+                          <circle
+                            className="opacity-25"
+                            cx="12"
+                            cy="12"
+                            r="10"
+                            stroke="currentColor"
+                            strokeWidth="4"
+                          ></circle>
+                          <path
+                            className="opacity-75"
+                            fill="currentColor"
+                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                          ></path>
+                        </svg>
+                        <span>Processing...</span>
+                      </div>
+                    ) : (
+                      "Complete Payment"
+                    )}
+                  </button>
+
+                  <p className="text-xs text-gray-500 text-center mt-4">
+                    Your payment information is securely encrypted
+                  </p>
+                </form>
+              </Modal>
+            )}
+            {isInvoiceOpen && (
+              <Modal
+                isOpen={isInvoiceOpen}
+                onClose={closeInvoiceModal}
+                title="Invoice"
+                showCloseButton={true}
+                size="xxl"
+              >
+                <Invoice invoice={invoiceData as any} />
+              </Modal>
+            )}
           </div>
         </div>
       </div>

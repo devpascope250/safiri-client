@@ -16,11 +16,10 @@ const deliveryTypes = [
 export default function UsersPage() {
   const router = useRouter();
   const { user } = useAuth();
-  console.log(user);
-  
   const { useApiPost, useApiQuery } = useApi();
   const createOrder = useApiPost(["orders"], myRoutes.post.orders.create, {
-    onSuccess(data: Order, variables, context) {
+    onSuccess(data: any, variables, context) {
+     
       toast.success("Order created successfully!");
       router.push(`/dashboard/staff/orders/${data.id}/items`);
     },

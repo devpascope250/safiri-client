@@ -114,7 +114,7 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
                   <TruckIcon className="h-5 w-5 text-white" />
                 </div>
                 <h1 className="ml-3 text-xl font-bold text-gray-900">
-                  LogisticsPro
+                  {(process.env.NEXT_PUBLIC_MY_APP_NAME ?? 'safili').charAt(0).toUpperCase() + process.env.NEXT_PUBLIC_MY_APP_NAME?.slice(1).toLowerCase()}
                 </h1>
               </div>
               <nav className="mt-8 px-4 space-y-1">
@@ -205,7 +205,7 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
                 <TruckIcon className="h-5 w-5 text-white" />
               </div>
               <h1 className="ml-3 text-xl font-bold text-gray-900">
-                LogisticsPro
+                {(process.env.NEXT_PUBLIC_MY_APP_NAME ?? 'safili').charAt(0).toUpperCase() + process.env.NEXT_PUBLIC_MY_APP_NAME?.slice(1).toLowerCase()}
               </h1>
             </div>
             <nav className="mt-8 flex-1 space-y-1 px-4">
@@ -654,43 +654,43 @@ const partner_admin: NavItem[] = [
       // { name: 'Warehouse Staff', href: '/dashboard/warehouses/staff', icon: TruckIcon },
     ],
   },
-  {
-    name: "Financial\u00A0Management",
-    href: "/dashboard/partner/financial-management",
-    icon: BanknotesIcon,
-    subItems: [
-      {
-        name: "Invoices",
-        href: "/dashboard/partner/financial/invoices",
-        icon: BanknotesIcon,
-      },
-      {
-        name: "Payments",
-        href: "/dashboard/partner/financial/incoming",
-        icon: BanknotesIcon,
-      },
-      {
-        name: "Payouts",
-        href: "/dashboard/partner/financial/outgoing",
-        icon: BanknotesIcon,
-      },
-      {
-        name: "Financial Reports",
-        href: "/dashboard/partner/financial/reports",
-        icon: BanknotesIcon,
-      },
-      {
-        name: "Payment Methods",
-        href: "/dashboard/partner/financial/payment-method",
-        icon: BanknotesIcon,
-      },
-      {
-        name: "Transaction History",
-        href: "/dashboard/partner/financial/transaction-history",
-        icon: BanknotesIcon,
-      },
-    ],
-  },
+  // {
+  //   name: "Financial\u00A0Management",
+  //   href: "/dashboard/partner/financial-management",
+  //   icon: BanknotesIcon,
+  //   subItems: [
+  //     {
+  //       name: "Invoices",
+  //       href: "/dashboard/partner/financial/invoices",
+  //       icon: BanknotesIcon,
+  //     },
+  //     {
+  //       name: "Payments",
+  //       href: "/dashboard/partner/financial/incoming",
+  //       icon: BanknotesIcon,
+  //     },
+  //     {
+  //       name: "Payouts",
+  //       href: "/dashboard/partner/financial/outgoing",
+  //       icon: BanknotesIcon,
+  //     },
+  //     {
+  //       name: "Financial Reports",
+  //       href: "/dashboard/partner/financial/reports",
+  //       icon: BanknotesIcon,
+  //     },
+  //     {
+  //       name: "Payment Methods",
+  //       href: "/dashboard/partner/financial/payment-method",
+  //       icon: BanknotesIcon,
+  //     },
+  //     {
+  //       name: "Transaction History",
+  //       href: "/dashboard/partner/financial/transaction-history",
+  //       icon: BanknotesIcon,
+  //     },
+  //   ],
+  // },
   {
     name: "Tracking & Monitoring",
     href: "/dashboard/partner/tracking-monitoring",
@@ -723,33 +723,33 @@ const partner_admin: NavItem[] = [
       },
     ],
   },
-  {
-    name: "Notifications&Alerts",
-    href: "/dashboard/partner/notifications-alerts",
-    icon: BellAlertIcon,
-    subItems: [
-      {
-        name: "All Notifications",
-        href: "/dashboard/partner/notifications/all",
-        icon: BellAlertIcon,
-      },
-      {
-        name: "Unread Notifications",
-        href: "/dashboard/partner/notifications/unread",
-        icon: BellAlertIcon,
-      },
-      {
-        name: "Notification Settings",
-        href: "/dashboard/partner/notifications/settings",
-        icon: BellAlertIcon,
-      },
-      {
-        name: "Alert Configuration",
-        href: "/dashboard/partner/notifications/configuration",
-        icon: BellAlertIcon,
-      },
-    ],
-  },
+  // {
+  //   name: "Notifications&Alerts",
+  //   href: "/dashboard/partner/notifications-alerts",
+  //   icon: BellAlertIcon,
+  //   subItems: [
+  //     {
+  //       name: "All Notifications",
+  //       href: "/dashboard/partner/notifications/all",
+  //       icon: BellAlertIcon,
+  //     },
+  //     {
+  //       name: "Unread Notifications",
+  //       href: "/dashboard/partner/notifications/unread",
+  //       icon: BellAlertIcon,
+  //     },
+  //     {
+  //       name: "Notification Settings",
+  //       href: "/dashboard/partner/notifications/settings",
+  //       icon: BellAlertIcon,
+  //     },
+  //     {
+  //       name: "Alert Configuration",
+  //       href: "/dashboard/partner/notifications/configuration",
+  //       icon: BellAlertIcon,
+  //     },
+  //   ],
+  // },
 ];
 
 const partner_staff: NavItem[] = [
@@ -947,220 +947,220 @@ const adminMenus: NavItem[] = [
       },
     ],
   },
-  {
-    name: "Carriers",
-    href: "/dashboard/admin/carrier-management",
-    icon: TruckIcon,
-    subItems: [
-      {
-        name: "All Carrier",
-        href: "/dashboard/admin/carriers/all",
-        icon: UsersIcon,
-      },
-      {
-        name: "Carrier Assignments",
-        href: "/dashboard/admin/carriers/assignments",
-        icon: UsersIcon,
-      },
-      {
-        name: "Partner Performance",
-        href: "/dashboard/admin/carriers/performance",
-        icon: UsersIcon,
-      },
-      {
-        name: "Vehicle Information",
-        href: "/dashboard/admin/carriers/vehicle-info",
-        icon: UsersIcon,
-      },
-      {
-        name: "Partner Payments",
-        href: "/dashboard/admin/carriers/payments",
-        icon: UsersIcon,
-      },
-    ],
-  },
-  {
-    name: "Clients",
-    href: "/dashboard/admin/clients-management",
-    icon: UsersIcon,
-    subItems: [
-      {
-        name: "All Clients",
-        href: "/dashboard/admin/clients/all",
-        icon: UsersIcon,
-      },
-      {
-        name: "Client Orders",
-        href: "/dashboard/admin/clients/orders",
-        icon: UsersIcon,
-      },
-      {
-        name: "Client Payments",
-        href: "/dashboard/admin/clients/payments",
-        icon: UsersIcon,
-      },
-      {
-        name: "Client Documents",
-        href: "/dashboard/admin/clients/documents",
-        icon: UsersIcon,
-      },
-    ],
-  },
-  {
-    name: "Warehouse\u00A0Operations",
-    href: "/dashboard/admin/warehouse-management",
-    icon: BuildingStorefrontIcon,
-    subItems: [
-      {
-        name: "All Warehouses",
-        href: "/dashboard/admin/warehouses/all",
-        icon: TruckIcon,
-      },
-      {
-        name: "Incoming Orders",
-        href: "/dashboard/admin/warehouses/incoming",
-        icon: TruckIcon,
-      },
-      {
-        name: "Outgoing Shipments",
-        href: "/dashboard/admin/warehouses/outgoing",
-        icon: TruckIcon,
-      },
-      {
-        name: "Geofence Settings",
-        href: "/dashboard/admin/warehouses/geofence",
-        icon: TruckIcon,
-      },
-      // { name: 'Warehouse Staff', href: '/dashboard/warehouses/staff', icon: TruckIcon },
-    ],
-  },
-  {
-    name: "Financial\u00A0Management",
-    href: "/dashboard/admin/financial-management",
-    icon: BanknotesIcon,
-    subItems: [
-      {
-        name: "Invoices",
-        href: "/dashboard/admin/financial/invoices",
-        icon: BanknotesIcon,
-      },
-      {
-        name: "Payments",
-        href: "/dashboard/admin/financial/incoming",
-        icon: BanknotesIcon,
-      },
-      {
-        name: "Payouts",
-        href: "/dashboard/admin/financial/outgoing",
-        icon: BanknotesIcon,
-      },
-      {
-        name: "Financial Reports",
-        href: "/dashboard/admin/financial/reports",
-        icon: BanknotesIcon,
-      },
-      {
-        name: "Payment Methods",
-        href: "/dashboard/admin/financial/payment-method",
-        icon: BanknotesIcon,
-      },
-      {
-        name: "Transaction History",
-        href: "/dashboard/admin/financial/transaction-history",
-        icon: BanknotesIcon,
-      },
-    ],
-  },
-  {
-    name: "Tracking & Monitoring",
-    href: "/dashboard/admin/tracking-monitoring",
-    icon: MapIcon,
-    subItems: [
-      {
-        name: "Live Tracking",
-        href: "/dashboard/admin/tracking/tracking",
-        icon: MapIcon,
-      },
-      {
-        name: "Tracking History",
-        href: "/dashboard/admin/tracking/history",
-        icon: MapIcon,
-      },
-      {
-        name: "QR Code Scans",
-        href: "/dashboard/admin/tracking/qrcode",
-        icon: MapIcon,
-      },
-      {
-        name: "Location History",
-        href: "/dashboard/admin/tracking/location-history",
-        icon: MapIcon,
-      },
-      {
-        name: "Status Updates",
-        href: "/dashboard/admin/tracking/status-updates",
-        icon: MapIcon,
-      },
-    ],
-  },
-  {
-    name: "Notifications&Alerts",
-    href: "/dashboard/admin/notifications-alerts",
-    icon: BellAlertIcon,
-    subItems: [
-      {
-        name: "All Notifications",
-        href: "/dashboard/admin/notifications/all",
-        icon: BellAlertIcon,
-      },
-      {
-        name: "Unread Notifications",
-        href: "/dashboard/admin/notifications/unread",
-        icon: BellAlertIcon,
-      },
-      {
-        name: "Notification Settings",
-        href: "/dashboard/admin/notifications/settings",
-        icon: BellAlertIcon,
-      },
-      {
-        name: "Alert Configuration",
-        href: "/dashboard/admin/notifications/configuration",
-        icon: BellAlertIcon,
-      },
-    ],
-  },
-  {
-    name: "System\u00A0Administration",
-    href: "/dashboard/admin/system-administration",
-    icon: CogIcon,
-    subItems: [
-      {
-        name: "User Management",
-        href: "/dashboard/admin/system/user-management",
-        icon: CogIcon,
-      },
-      {
-        name: "Role Management",
-        href: "/dashboard/admin/system/role-management",
-        icon: CogIcon,
-      },
-      {
-        name: "Audit Logs",
-        href: "/dashboard/admin/system/audit-logs",
-        icon: CogIcon,
-      },
-      {
-        name: "System Settings",
-        href: "/dashboard/admin/system/settings",
-        icon: CogIcon,
-      },
-      {
-        name: "Database Backup",
-        href: "/dashboard/admin/system/database-backup",
-        icon: CogIcon,
-      },
-    ],
-  },
+  // {
+  //   name: "Carriers",
+  //   href: "/dashboard/admin/carrier-management",
+  //   icon: TruckIcon,
+  //   subItems: [
+  //     {
+  //       name: "All Carrier",
+  //       href: "/dashboard/admin/carriers/all",
+  //       icon: UsersIcon,
+  //     },
+  //     {
+  //       name: "Carrier Assignments",
+  //       href: "/dashboard/admin/carriers/assignments",
+  //       icon: UsersIcon,
+  //     },
+  //     {
+  //       name: "Partner Performance",
+  //       href: "/dashboard/admin/carriers/performance",
+  //       icon: UsersIcon,
+  //     },
+  //     {
+  //       name: "Vehicle Information",
+  //       href: "/dashboard/admin/carriers/vehicle-info",
+  //       icon: UsersIcon,
+  //     },
+  //     {
+  //       name: "Partner Payments",
+  //       href: "/dashboard/admin/carriers/payments",
+  //       icon: UsersIcon,
+  //     },
+  //   ],
+  // },
+  // {
+  //   name: "Clients",
+  //   href: "/dashboard/admin/clients-management",
+  //   icon: UsersIcon,
+  //   subItems: [
+  //     {
+  //       name: "All Clients",
+  //       href: "/dashboard/admin/clients/all",
+  //       icon: UsersIcon,
+  //     },
+  //     {
+  //       name: "Client Orders",
+  //       href: "/dashboard/admin/clients/orders",
+  //       icon: UsersIcon,
+  //     },
+  //     {
+  //       name: "Client Payments",
+  //       href: "/dashboard/admin/clients/payments",
+  //       icon: UsersIcon,
+  //     },
+  //     {
+  //       name: "Client Documents",
+  //       href: "/dashboard/admin/clients/documents",
+  //       icon: UsersIcon,
+  //     },
+  //   ],
+  // },
+  // {
+  //   name: "Warehouse\u00A0Operations",
+  //   href: "/dashboard/admin/warehouse-management",
+  //   icon: BuildingStorefrontIcon,
+  //   subItems: [
+  //     {
+  //       name: "All Warehouses",
+  //       href: "/dashboard/admin/warehouses/all",
+  //       icon: TruckIcon,
+  //     },
+  //     {
+  //       name: "Incoming Orders",
+  //       href: "/dashboard/admin/warehouses/incoming",
+  //       icon: TruckIcon,
+  //     },
+  //     {
+  //       name: "Outgoing Shipments",
+  //       href: "/dashboard/admin/warehouses/outgoing",
+  //       icon: TruckIcon,
+  //     },
+  //     {
+  //       name: "Geofence Settings",
+  //       href: "/dashboard/admin/warehouses/geofence",
+  //       icon: TruckIcon,
+  //     },
+  //     // { name: 'Warehouse Staff', href: '/dashboard/warehouses/staff', icon: TruckIcon },
+  //   ],
+  // },
+  // {
+  //   name: "Financial\u00A0Management",
+  //   href: "/dashboard/admin/financial-management",
+  //   icon: BanknotesIcon,
+  //   subItems: [
+  //     {
+  //       name: "Invoices",
+  //       href: "/dashboard/admin/financial/invoices",
+  //       icon: BanknotesIcon,
+  //     },
+  //     {
+  //       name: "Payments",
+  //       href: "/dashboard/admin/financial/incoming",
+  //       icon: BanknotesIcon,
+  //     },
+  //     {
+  //       name: "Payouts",
+  //       href: "/dashboard/admin/financial/outgoing",
+  //       icon: BanknotesIcon,
+  //     },
+  //     {
+  //       name: "Financial Reports",
+  //       href: "/dashboard/admin/financial/reports",
+  //       icon: BanknotesIcon,
+  //     },
+  //     {
+  //       name: "Payment Methods",
+  //       href: "/dashboard/admin/financial/payment-method",
+  //       icon: BanknotesIcon,
+  //     },
+  //     {
+  //       name: "Transaction History",
+  //       href: "/dashboard/admin/financial/transaction-history",
+  //       icon: BanknotesIcon,
+  //     },
+  //   ],
+  // },
+  // {
+  //   name: "Tracking & Monitoring",
+  //   href: "/dashboard/admin/tracking-monitoring",
+  //   icon: MapIcon,
+  //   subItems: [
+  //     {
+  //       name: "Live Tracking",
+  //       href: "/dashboard/admin/tracking/tracking",
+  //       icon: MapIcon,
+  //     },
+  //     {
+  //       name: "Tracking History",
+  //       href: "/dashboard/admin/tracking/history",
+  //       icon: MapIcon,
+  //     },
+  //     {
+  //       name: "QR Code Scans",
+  //       href: "/dashboard/admin/tracking/qrcode",
+  //       icon: MapIcon,
+  //     },
+  //     {
+  //       name: "Location History",
+  //       href: "/dashboard/admin/tracking/location-history",
+  //       icon: MapIcon,
+  //     },
+  //     {
+  //       name: "Status Updates",
+  //       href: "/dashboard/admin/tracking/status-updates",
+  //       icon: MapIcon,
+  //     },
+  //   ],
+  // },
+  // {
+  //   name: "Notifications&Alerts",
+  //   href: "/dashboard/admin/notifications-alerts",
+  //   icon: BellAlertIcon,
+  //   subItems: [
+  //     {
+  //       name: "All Notifications",
+  //       href: "/dashboard/admin/notifications/all",
+  //       icon: BellAlertIcon,
+  //     },
+  //     {
+  //       name: "Unread Notifications",
+  //       href: "/dashboard/admin/notifications/unread",
+  //       icon: BellAlertIcon,
+  //     },
+  //     {
+  //       name: "Notification Settings",
+  //       href: "/dashboard/admin/notifications/settings",
+  //       icon: BellAlertIcon,
+  //     },
+  //     {
+  //       name: "Alert Configuration",
+  //       href: "/dashboard/admin/notifications/configuration",
+  //       icon: BellAlertIcon,
+  //     },
+  //   ],
+  // },
+  // {
+  //   name: "System\u00A0Administration",
+  //   href: "/dashboard/admin/system-administration",
+  //   icon: CogIcon,
+  //   subItems: [
+  //     {
+  //       name: "User Management",
+  //       href: "/dashboard/admin/system/user-management",
+  //       icon: CogIcon,
+  //     },
+  //     {
+  //       name: "Role Management",
+  //       href: "/dashboard/admin/system/role-management",
+  //       icon: CogIcon,
+  //     },
+  //     {
+  //       name: "Audit Logs",
+  //       href: "/dashboard/admin/system/audit-logs",
+  //       icon: CogIcon,
+  //     },
+  //     {
+  //       name: "System Settings",
+  //       href: "/dashboard/admin/system/settings",
+  //       icon: CogIcon,
+  //     },
+  //     {
+  //       name: "Database Backup",
+  //       href: "/dashboard/admin/system/database-backup",
+  //       icon: CogIcon,
+  //     },
+  //   ],
+  // },
 ];
 

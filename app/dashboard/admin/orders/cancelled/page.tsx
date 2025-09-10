@@ -10,7 +10,7 @@ import { useApi } from "@/lib/hooks/api-hooks";
 
 export default function OrderPage() {
   const { useApiQuery } = useApi();
-  const { data: orders } = useApiQuery<Order[]>(['orders'], '/orders');
+  const { data: orders } = useApiQuery<newOrderPag>(['orders'], '/orders');
   const { isOpen, openModal, closeModal } = useModal();
   // State to hold the order items of the currently viewed order
   const [currentOrderItems, setCurrentOrderItems] = useState<OrderItem[]>([]);
@@ -65,7 +65,7 @@ export default function OrderPage() {
   };
 
   // filter orders to only show cancelled orders
-  const cancelledOrders = orders?.filter(order => order.status === "CANCELLED");
+  const cancelledOrders = orders?.orders?.filter(order => order.status === "CANCELLED");
   return (
     <main className="flex-1 relative pb-8 z-0 overflow-y-auto">
       <div className="bg-white shadow">

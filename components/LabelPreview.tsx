@@ -1,34 +1,5 @@
 import React, { useEffect } from "react";
 import QRCode from "react-qr-code";
-
-// interface OrderItem {
-//   id: string;
-//   packageName: string;
-//   quantity: number;
-//   unitPrice: string;
-//   packagePicture?: string;
-//   length?: number | null;
-//   volume?: number | null;
-//   notes?: string | null;
-// }
-
-// interface Order {
-//   id: string;
-//   createdAt: string;
-//   customerName: string;
-//   customerPhone: string;
-//   deliveryType: string;
-//   destinationAddress: string;
-//   destinationWarehouse: string;
-//   orderItems: OrderItem[];
-//   originWarehouse: string;
-//   paymentStatus: string;
-//   qrCode: string;
-//   recipientName: string;
-//   status: string;
-//   totalAmount: string;
-// }
-
 interface LabelPreviewProps {
   orders: Order[];
   onPrint: (orderIds: string[]) => void;
@@ -170,12 +141,7 @@ const LabelPreview: React.FC<LabelPreviewProps> = ({
                   {/* QR Code */}
                   <div className="w-1/3 flex flex-col items-center">
                     <div className="w-20 h-20">
-                      <QRCode
-                        title={order.orderNumber}
-                        value={JSON.stringify(order)}
-                        size={80}
-                        // level="H"
-                      />
+                     <QRCode value={JSON.stringify(order)} size={80} style={{ width: '20mm', height: '20mm' }} title="" />
                     </div>
                     <div className="text-xs text-center mt-1">
                       Scan for details

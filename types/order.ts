@@ -19,7 +19,8 @@ interface OrderItem {
 
 interface Order {
   id: number;
-  orderNumber: string;
+  qrCode: string;
+  orderCode: string;
   originWarehouseId: string;
   destinationWarehouseId: string;
   customerName: string;
@@ -39,6 +40,31 @@ interface Order {
   createdAt: string;
 }
 
+
+  interface newOrderPag {
+    orders: Order[];
+    pagination: Pagination;
+  }
+  
+  
+  //  totalItems,
+  //       currentPage,
+  //       itemsPerPage,
+  //       totalPages,
+  //       hasNextPage: currentPage < totalPages,
+  //       hasPreviousPage: currentPage > 1,
+
+
+interface Pagination {
+  totalItems: number;
+  currentPage: number;
+  totalPage: number;
+  hasNextPage: boolean;
+  hasPreviousPage: boolean;
+}
+
+
+
 // for order status
 
 // DRAFT
@@ -54,4 +80,5 @@ interface Order {
 //   RETURNED
 
 type OrderStatus = 'DRAFT' | 'PENDING' | 'PROCESSING' | 'READY_FOR_DISPATCH' | 'DISPATCHED' | 'IN_TRANSIT' | 'AT_WAREHOUSE' | 'OUT_FOR_DELIVERY' | 'DELIVERED' | 'CANCELLED' | 'RETURNED';
-type PaymentStatus = 'PAID' | 'UNPAID' | 'FAILED' | 'REFUNDED' | 'PENDING';
+type PaymentStatus = 'PAID' | 'UNPAID' | 'FAILED' | 'REFUNDED' | 'PENDING' | 'SUCCESS';
+type PaymentMethod = 'CASH' | 'MOBILE_MONEY' | 'BANK_TRANSFER';

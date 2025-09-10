@@ -7,21 +7,17 @@ export default async function handler(req:NextApiRequest, res:NextApiResponse) {
     }
     try{
     //  clearTokenCookie(res);
-    const log_token = process.env.NEXT_PUBLIC_AUTH_TOKEN_NAME ?? 'authToken';
-    const logout = await fetch(`${BACKEND_URL}/logout`, {
-        method: 'POST',
-        credentials: 'include',
-        headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${req.cookies[log_token] || req.headers.authorization?.split(' ')[1]}`,
-        },
-    })
-    if (logout.ok) {
+    // const log_token = process.env.NEXT_PUBLIC_AUTH_TOKEN_NAME ?? 'authToken';
+    // const logout = await fetch(`${BACKEND_URL}/logout`, {
+    //     method: 'POST',
+    //     credentials: 'include',
+    //     headers: {
+    //         'Content-Type': 'application/json',
+    //         'Authorization': `Bearer ${req.cookies[log_token] || req.headers.authorization?.split(' ')[1]}`,
+    //     },
+    // })
         clearTokenCookie(res);
         res.status(200).json({ message: 'Logged out successfully' });
-    } else {
-        res.status(500).json({ message: 'Logout failed' });
-    }
 } catch (error) {
     console.error('Logout error:', error);
     res.status(500).json({ message: 'Internal server error' });

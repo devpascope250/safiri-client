@@ -16,4 +16,5 @@ interface PricingPackage {
   isActive: boolean;
 }
 
+
 type pricingMethods = "WEIGHT_BASED" | "ITEM_COUNT_BASED" | "VOLUME_BASED";

@@ -121,12 +121,12 @@ export default function Header({ setSidebarOpen }: HeaderProps) {
                     <Menu.Item>
                       {({ active }) => (
                         <Link
-                          href="/dashboard/profile"
+                          href={user?.userType === "ADMIN" ?  `/dashboard/admin/settings/payments` : user?.userType === "PARTNER_ADMIN" ? '/dashboard/partner/settings/payments' : `/dashboard/payments`}
                           className={`${
                             active ? 'bg-gray-100' : ''
                           } block px-4 py-2 text-sm text-gray-700`}
                         >
-                          Settings
+                          Payments
                         </Link>
                       )}
                     </Menu.Item>
