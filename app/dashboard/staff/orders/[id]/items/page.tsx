@@ -265,7 +265,7 @@ interface PaymentResponse {
       <div className="mt-4">
         <div className="max-w-7xl mx-auto px-2 sm:px-2 lg:px-3">
           {/* Main content grid: 2 columns for medium screens and up */}
-          { (packageTypes as PackageType[]).length > 0 ? (
+          { (packageTypes as PackageType[])?.length > 0 ? (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             {/* Left side: Form for adding items */}
             <div className="lg:col-span-1">
