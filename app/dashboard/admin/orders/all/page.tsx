@@ -25,7 +25,7 @@ interface updateForm {
 }
 export default function OrderPage() {
   const router = useRouter();
-  const { useApiQuery, useApiDelete, useApiPut, queryClient } = useApi();
+  const { useApiQuery, useApiDelete, useApiPut, queryClient, api } = useApi();
   // get all warehouses
   const { data: warehouses, isLoading: isLoadingWarehouses } = useApiQuery(
     ["warehouses"],
@@ -46,7 +46,7 @@ export default function OrderPage() {
     label: warehouse.name,
   }));
 
-  const {
+  let {
     data: orders,
     isLoading,
     error,
@@ -64,6 +64,7 @@ export default function OrderPage() {
   // State to hold the name of the customer for the modal title
   const [currentCustomerName, setCurrentCustomerName] = useState<string>("");
   const [currentOrder, setCurrentOrder] = useState<Order | null>(null);
+  const [newOrders, setNewOrders] = useState<newOrderPag | null>(null);
   const columns = [
     // { header: "ID", accessor: "id", sortable: true },
     { header: "Customer", accessor: "customerName", sortable: true },
@@ -215,6 +216,26 @@ export default function OrderPage() {
     }
     await updateOrder(values);
   };
+
+  React.useEffect(()=>{
+    setNewOrders(orders as newOrderPag);
+  },[orders])
+ const handleSearchDateRange = (start_date: Date | null, end_date: Date | null) => {
+  // Convert dates to ISO string format for the API
+  const startDateParam = start_date ? start_date.toISOString() : '';
+  const endDateParam = end_date ? end_date.toISOString() : '';
+  
+  // Make the API call and handle the response with .then()
+  api.get(`/orders?start_date=${startDateParam}&end_date=${endDateParam}`)
+    .then(response => {
+      console.log(response);
+      setNewOrders(response as newOrderPag);
+    })
+    .catch(error => {
+      console.error('Error fetching orders:', error);
+    });
+};
+
   return (
     <main className="flex-1 relative pb-8 z-0 overflow-y-auto">
       <div className="bg-white shadow">
@@ -241,12 +262,14 @@ export default function OrderPage() {
       <div className="mt-4">
         <div className="max-w-7xl mx-auto px-2 sm:px-2 lg:px-3">
           <DataTable
-            data={orders?.orders || []} // Use the fetched orders or an empty array
+            data={newOrders?.orders || []} // Use the fetched orders or an empty array
             columns={columns}
             pageSize={10}
             searchable
             pagination
-          />
+            onDateRangeChange={handleSearchDateRange}
+            compact
+                    />
           {isOpen &&<Modal
             isOpen={isOpen}
             onClose={closeModal}

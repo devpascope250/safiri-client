@@ -861,11 +861,11 @@ const adminMenus: NavItem[] = [
         href: "/dashboard/admin/orders/all",
         icon: TruckIcon,
       },
-      {
-        name: "Create New",
-        href: "/dashboard/admin/orders/new",
-        icon: TruckIcon,
-      },
+      // {
+      //   name: "Create New",
+      //   href: "/dashboard/admin/orders/new",
+      //   icon: TruckIcon,
+      // },
       {
         name: "In Progress",
         href: "/dashboard/admin/orders/in-progress",

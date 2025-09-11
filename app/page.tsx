@@ -52,8 +52,8 @@ export default function LogisticsHomepage() {
         <div className="relative container mx-auto px-4 text-center">
           <h1 className="text-5xl md:text-6xl font-bold mb-6 text-balance">{(process.env.NEXT_PUBLIC_MY_APP_NAME ?? 'safili').charAt(0).toUpperCase() + process.env.NEXT_PUBLIC_MY_APP_NAME?.slice(1).toLowerCase()} Solutions You Can Trust</h1>
           <p className="text-xl md:text-2xl mb-8 text-balance max-w-3xl mx-auto opacity-90">
-            Connecting businesses worldwide with reliable, efficient, and secure transportation services across land,
-            sea, and air.
+          <strong> Welcome to Safiri App</strong>
+Delivering your shipments efficiently across the province. We also offer online and in-person ticket sales for your convenience.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button size="lg" variant="secondary" className="text-lg px-8 py-3">
@@ -64,7 +64,7 @@ export default function LogisticsHomepage() {
               variant="outline"
               className="text-lg px-8 py-3 border-primary-foreground text-primary-foreground hover:bg-primary-foreground hover:text-primary bg-transparent"
             >
-              Request Quote
+              Express Ticket
             </Button>
           </div>
         </div>
@@ -76,21 +76,37 @@ export default function LogisticsHomepage() {
           <div className="text-center mb-16">
             <h2 className="text-4xl font-bold mb-4">Our Services</h2>
             <p className="text-xl text-muted-foreground max-w-2xl mx-auto text-balance">
-              Comprehensive logistics solutions tailored to meet your business needs
+              Comprehensive solutions tailored to meet your business needs
             </p>
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
             <Card className="hover:shadow-lg transition-shadow">
               <CardHeader>
                 <Truck className="h-12 w-12 text-accent mb-4" />
-                <CardTitle>Ground Transportation</CardTitle>
-                <CardDescription>Reliable trucking services for domestic and cross-border deliveries</CardDescription>
+                <CardTitle>Courier</CardTitle>
+                <CardDescription>Reliable trucking services for domestic  deliveries</CardDescription>
               </CardHeader>
               <CardContent>
                 <ul className="space-y-2 text-sm text-muted-foreground">
-                  <li>• Full truckload (FTL) services</li>
+                  <li>• Orders</li>
                   <li>• Less than truckload (LTL) options</li>
-                  <li>• Temperature-controlled transport</li>
+                </ul>
+              </CardContent>
+            </Card>
+
+               <Card className="hover:shadow-lg transition-shadow">
+              <CardHeader>
+                <Plane className="h-12 w-12 text-accent mb-4" />
+                <CardTitle>Express Ticket</CardTitle>
+                <CardDescription>Online booking tickets and robot selling ticket</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ul className="space-y-2 text-sm text-muted-foreground">
+                    <li>• Booking your ticket online anytime</li>
+                    <li>• Secure digital payment and instant confirmation</li>
+                    <li>• Automated ticket vending via smart kiosks/robots</li>
+                     <li>• Easy cancellation and refund process</li>
+                      <li>• 24/7 customer support for travelers</li>
                 </ul>
               </CardContent>
             </Card>
@@ -98,32 +114,20 @@ export default function LogisticsHomepage() {
             <Card className="hover:shadow-lg transition-shadow">
               <CardHeader>
                 <Ship className="h-12 w-12 text-accent mb-4" />
-                <CardTitle>Ocean Freight</CardTitle>
-                <CardDescription>Cost-effective sea freight solutions for international shipping</CardDescription>
+                <CardTitle>Bike </CardTitle>
+                <CardDescription>Cost-effective for town shipping and driving</CardDescription>
               </CardHeader>
               <CardContent>
                 <ul className="space-y-2 text-sm text-muted-foreground">
-                  <li>• Full container load (FCL)</li>
-                  <li>• Less than container load (LCL)</li>
-                  <li>• Port-to-port delivery</li>
+                  <li>• Door-to-warehouse delivery</li>
+                   <li>• Door-to-door fast shipping</li>
+                    <li>• Passenger transport services</li>
+                    <li>• Affordable and eco-friendly option</li>
                 </ul>
               </CardContent>
             </Card>
 
-            <Card className="hover:shadow-lg transition-shadow">
-              <CardHeader>
-                <Plane className="h-12 w-12 text-accent mb-4" />
-                <CardTitle>Air Cargo</CardTitle>
-                <CardDescription>Fast and secure air freight for time-sensitive shipments</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <ul className="space-y-2 text-sm text-muted-foreground">
-                  <li>• Express delivery options</li>
-                  <li>• Specialized cargo handling</li>
-                  <li>• Global airport network</li>
-                </ul>
-              </CardContent>
-            </Card>
+         
 
             <Card className="hover:shadow-lg transition-shadow">
               <CardHeader>
@@ -148,9 +152,9 @@ export default function LogisticsHomepage() {
               </CardHeader>
               <CardContent>
                 <ul className="space-y-2 text-sm text-muted-foreground">
-                  <li>• Import/export documentation</li>
-                  <li>• Duty optimization</li>
-                  <li>• Regulatory compliance</li>
+                      <li>• Pre-clearance inspection before client pickup</li>
+                      <li>• Efficient documentation handling</li>
+                      <li>• Fast and reliable customs processing</li>
                 </ul>
               </CardContent>
             </Card>
@@ -180,8 +184,8 @@ export default function LogisticsHomepage() {
             <div>
               <h2 className="text-4xl font-bold mb-6">About {(process.env.NEXT_PUBLIC_MY_APP_NAME ?? 'safili').charAt(0).toUpperCase() + process.env.NEXT_PUBLIC_MY_APP_NAME?.slice(1).toLowerCase()}</h2>
               <p className="text-lg text-muted-foreground mb-6 leading-relaxed">
-                With over 25 years of experience in the logistics industry, {(process.env.NEXT_PUBLIC_MY_APP_NAME ?? 'safili').charAt(0).toUpperCase() + process.env.NEXT_PUBLIC_MY_APP_NAME?.slice(1).toLowerCase()} has established itself as a
-                trusted partner for businesses worldwide. We pride ourselves on delivering reliable, efficient, and
+                {(process.env.NEXT_PUBLIC_MY_APP_NAME ?? 'safili').charAt(0).toUpperCase() + process.env.NEXT_PUBLIC_MY_APP_NAME?.slice(1).toLowerCase()} has established itself as a
+                trusted partner for businesses. We pride ourselves on delivering reliable, efficient, and
                 cost-effective transportation solutions.
               </p>
               <p className="text-lg text-muted-foreground mb-8 leading-relaxed">
@@ -189,13 +193,10 @@ export default function LogisticsHomepage() {
                 ensures that your cargo reaches its destination safely and on time, every time.
               </p>
               <div className="grid grid-cols-2 gap-6">
+
                 <div className="text-center">
-                  <div className="text-3xl font-bold text-accent mb-2">25+</div>
-                  <div className="text-sm text-muted-foreground">Years Experience</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-3xl font-bold text-accent mb-2">150+</div>
-                  <div className="text-sm text-muted-foreground">Countries Served</div>
+                  <div className="text-3xl font-bold text-accent mb-2">5</div>
+                  <div className="text-sm text-muted-foreground">Provinces Served</div>
                 </div>
                 <div className="text-center">
                   <div className="text-3xl font-bold text-accent mb-2">10K+</div>
@@ -229,7 +230,7 @@ export default function LogisticsHomepage() {
           <div className="text-center mb-16">
             <h2 className="text-4xl font-bold mb-4">Our Trusted Partners</h2>
             <p className="text-xl text-muted-foreground max-w-2xl mx-auto text-balance">
-              We collaborate with industry leaders to provide you with the best logistics solutions
+              We collaborate with company leaders or individuals to provide you with the best services
             </p>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-8 items-center">
@@ -291,7 +292,7 @@ export default function LogisticsHomepage() {
                     JD
                   </div>
                   <div>
-                    <div className="font-semibold">John Davis</div>
+                    <div className="font-semibold">John D</div>
                     <div className="text-sm text-muted-foreground">CEO, TechCorp</div>
                   </div>
                 </div>
@@ -317,7 +318,7 @@ export default function LogisticsHomepage() {
                     SM
                   </div>
                   <div>
-                    <div className="font-semibold">Sarah Martinez</div>
+                    <div className="font-semibold">Sarah M</div>
                     <div className="text-sm text-muted-foreground">Operations Manager, RetailPlus</div>
                   </div>
                 </div>
@@ -343,7 +344,7 @@ export default function LogisticsHomepage() {
                     MR
                   </div>
                   <div>
-                    <div className="font-semibold">Michael Rodriguez</div>
+                    <div className="font-semibold">Michael p</div>
                     <div className="text-sm text-muted-foreground">Supply Chain Director, ManufacturingCo</div>
                   </div>
                 </div>
@@ -376,12 +377,12 @@ export default function LogisticsHomepage() {
                   </div>
                   <div>
                     <label className="text-sm font-medium mb-2 block">Last Name</label>
-                    <Input placeholder="Doe" />
+                    <Input placeholder="David" />
                   </div>
                 </div>
                 <div>
                   <label className="text-sm font-medium mb-2 block">Email</label>
-                  <Input type="email" placeholder="john@company.com" />
+                  <Input type="email" placeholder="johndavid@company.com" />
                 </div>
                 <div>
                   <label className="text-sm font-medium mb-2 block">Company</label>
@@ -389,7 +390,7 @@ export default function LogisticsHomepage() {
                 </div>
                 <div>
                   <label className="text-sm font-medium mb-2 block">Message</label>
-                  <Textarea placeholder="Tell us about your logistics needs..." rows={4} />
+                  <Textarea placeholder="Tell us about your feelings..." rows={4} />
                 </div>
                 <Button className="w-full">Send Message</Button>
               </CardContent>
@@ -407,7 +408,7 @@ export default function LogisticsHomepage() {
                         <br />
                         Global Trade Center
                         <br />
-                        New York, NY 10001
+                        Kigali, RWANDA
                       </p>
                     </div>
                   </div>
@@ -421,7 +422,7 @@ export default function LogisticsHomepage() {
                     <div>
                       <h3 className="font-semibold mb-2">Phone</h3>
                       <p className="text-muted-foreground">
-                        +1 (555) 123-4567
+                        +250 736 781 948
                         <br />
                         24/7 Customer Support
                       </p>
@@ -437,9 +438,11 @@ export default function LogisticsHomepage() {
                     <div>
                       <h3 className="font-semibold mb-2">Email</h3>
                       <p className="text-muted-foreground">
-                        info@safiri.com
+                        info@safiri.rw
                         <br />
-                        quotes@safirilogistics.com
+                        Courier@safiri.rw
+                        <br />
+                        ticket@safiri.rw
                       </p>
                     </div>
                   </div>
@@ -453,17 +456,10 @@ export default function LogisticsHomepage() {
                 </h3>
                 <div className="space-y-1 text-sm">
                   <div className="flex justify-between">
-                    <span>Monday - Friday:</span>
-                    <span>8:00 AM - 6:00 PM</span>
+                    <span>Monday - Sunday:</span>
+                    <span>00:00 AM - 23:59 PM</span>
                   </div>
-                  <div className="flex justify-between">
-                    <span>Saturday:</span>
-                    <span>9:00 AM - 4:00 PM</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Sunday:</span>
-                    <span>Emergency Only</span>
-                  </div>
+                 
                 </div>
               </div>
             </div>
@@ -495,17 +491,17 @@ export default function LogisticsHomepage() {
               <ul className="space-y-2 text-primary-foreground/80">
                 <li>
                   <a href="#" className="hover:text-accent transition-colors">
-                    Ground Transportation
+                   Courier
                   </a>
                 </li>
                 <li>
                   <a href="#" className="hover:text-accent transition-colors">
-                    Ocean Freight
+                   Express Ticket
                   </a>
                 </li>
                 <li>
                   <a href="#" className="hover:text-accent transition-colors">
-                    Air Cargo
+                    Bike
                   </a>
                 </li>
                 <li>
@@ -528,17 +524,7 @@ export default function LogisticsHomepage() {
                   <a href="#" className="hover:text-accent transition-colors">
                     About Us
                   </a>
-                </li>
-                <li>
-                  <a href="#" className="hover:text-accent transition-colors">
-                    Careers
-                  </a>
-                </li>
-                <li>
-                  <a href="#" className="hover:text-accent transition-colors">
-                    News & Updates
-                  </a>
-                </li>
+                </li>                 
                 <li>
                   <a href="#" className="hover:text-accent transition-colors">
                     Sustainability
@@ -567,7 +553,7 @@ export default function LogisticsHomepage() {
                 </li>
                 <li>
                   <a href="#" className="hover:text-accent transition-colors">
-                    Documentation
+                    Partnership
                   </a>
                 </li>
                 <li>
@@ -575,11 +561,7 @@ export default function LogisticsHomepage() {
                     Help Center
                   </a>
                 </li>
-                <li>
-                  <a href="#" className="hover:text-accent transition-colors">
-                    Emergency Contact
-                  </a>
-                </li>
+            
               </ul>
             </div>
           </div>
