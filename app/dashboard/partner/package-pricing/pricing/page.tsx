@@ -10,8 +10,11 @@ import toast from "react-hot-toast";
 import { DropdownActions } from "@/components/DropdownActions";
 import { myRoutes } from "@/utils/routes";
 import AlertService from "@/lib/alert.service";
-import { render } from "nprogress";
 import { PricingMethodss } from "@/utils/u_status";
+import { Alert, AlertColor, AlertVariant } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { AlertCircleIcon } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 // id: string;
 //   name: string;
@@ -30,6 +33,7 @@ import { PricingMethodss } from "@/utils/u_status";
 export default function PricingPackagePage() {
   const { useApiPost, useApiQuery, useApiPut, queryClient, useApiDelete } =
     useApi();
+    const router = useRouter();
   // State to hold the currently selected partner
   const { isOpen, openModal, closeModal } = useModal();
   const [currentPackagePrice, setCurrentPackagePrice] =
@@ -195,7 +199,8 @@ export default function PricingPackagePage() {
               </h1>
             </div>
             <div className="mt-4 flex md:mt-0 md:ml-4">
-              <button
+              {(WarehouseList as Warehouse[])?.length > 0 ? (
+                <button
                 type="button"
                 className="ml-3 inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 gap-2 cursor-pointer"
                 onClick={() => {
@@ -207,11 +212,15 @@ export default function PricingPackagePage() {
               >
                 <PlusIcon className="w-5" /> New&nbsp;Package&nbsp;Pricing
               </button>
+              ): ''}
+              
             </div>
           </div>
         </div>
       </div>
       <div className="mt-4">
+        {
+          (WarehouseList as Warehouse[])?.length > 0 ? (
         <div className="max-w-7xl mx-auto px-2 sm:px-2 lg:px-3">
           <DataTable
             data={PricingPackages ?? []}
@@ -403,6 +412,28 @@ export default function PricingPackagePage() {
             </Modal>
           )}
         </div>
+ ) : (
+            <div className="m-auto text-center">
+              <Alert
+                color={AlertColor.Destructive}
+                variant={AlertVariant.Filled}
+                icon={<AlertCircleIcon />}
+                alertTitle="No warehouses found"
+                className="gap-2 block m-auto"
+              >
+                {/* Optional: You can add children here if needed */}
+              </Alert>
+              <Button
+                onClick={() => router.push("/dashboard/partner/warehouses/all")}
+                size={"default"}
+                type="button"
+                variant={"outline"}
+                className="mt-5 cursor-pointer"
+              >
+                Create Warehouse First
+              </Button>
+            </div>
+          )}
       </div>
     </main>
   );

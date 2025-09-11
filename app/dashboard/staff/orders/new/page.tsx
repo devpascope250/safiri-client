@@ -7,6 +7,9 @@ import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { myRoutes } from "@/utils/routes";
 import { useAuth } from "@/context/AuthContext";
+import { Alert, AlertColor, AlertVariant } from "@/components/ui/alert";
+import { AlertCircleIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
 const deliveryTypes = [
   { value: "WAREHOUSE_PICKUP", label: "Warehouse Pickup" },
   { value: "DOOR_TO_DOOR", label: "Door to Door" },
@@ -84,7 +87,10 @@ export default function UsersPage() {
           </div>
         </div>
       </div>
-      <div className="mt-4">
+      
+      {
+        (warehouses as Warehouse[])?.length > 0 ?(
+          <div className="mt-4">
         <div className="max-w-7xl mx-auto px-2 sm:px-2 lg:px-3">
           <ReusableForm
           submitButtonText="Create Order"
@@ -156,6 +162,20 @@ export default function UsersPage() {
           />
         </div>
       </div>
+        )
+
+      : (
+            <div className="m-auto text-center">
+              <Alert
+                color={AlertColor.Destructive}
+                variant={AlertVariant.Filled}
+                icon={<AlertCircleIcon />}
+                alertTitle="No warehouses found, Please Contact Administrator to create warehouse"
+                className="gap-2 block m-auto"
+              >
+              </Alert>
+            </div>
+          )}
     </main>
   );
 }

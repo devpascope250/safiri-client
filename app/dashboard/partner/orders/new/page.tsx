@@ -6,6 +6,15 @@ import { useApi } from "@/lib/hooks/api-hooks";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { myRoutes } from "@/utils/routes";
+import { Button } from "@/components/ui/button";
+import {
+  Alert,
+  AlertColor,
+  AlertDescription,
+  AlertTitle,
+  AlertVariant,
+} from "@/components/ui/alert";
+import { AlertCircleIcon } from "lucide-react";
 const deliveryTypes = [
   { value: "WAREHOUSE_PICKUP", label: "Warehouse Pickup" },
   { value: "DOOR_TO_DOOR", label: "Door to Door" },
@@ -90,81 +99,104 @@ export default function UsersPage() {
       </div>
       <div className="mt-4">
         <div className="max-w-7xl mx-auto px-2 sm:px-2 lg:px-3">
-          <ReusableForm
-            fields={[
-              {
-                name: "customerName",
-                label: "Customer Name",
-                required: true,
-                colSpan: 1,
-              },
-              {
-                name: "customerPhone",
-                label: "Customer Phone",
-                required: true,
-                colSpan: 1,
-              },
-              {
-                name: "customerEmail",
-                label: "Email",
-                type: "email",
-                //   required: true,
-                colSpan: 1,
-              },
-              {
-                name: "recipientName",
-                label: "Recipient Name",
-                type: "text",
-                //   required: true,
-                colSpan: 1,
-              },
-              {
-                name: "deliveryType",
-                label: "Delivery Type",
-                type: "select",
-                options: deliveryTypes,
-                colSpan: 1,
-                required: true,
-              },
-              {
-                name: "originWarehouseId",
-                label: "Origin Warehouse",
-                type: "select",
-                options: OriginWarehouse,
-                colSpan: 1,
-                required: true,
-              },
-              {
-                name: "destinationWarehouseId",
-                label: "Destination Warehouse",
-                type: "select",
-                options: DestinationWarehouse,
-                colSpan: 1,
-                required: true,
-              },
-              {
-                name: "destinationAddress",
-                label: "Destination Address",
-                type: "text",
+          {(warehouses as Warehouse[])?.length > 0 ? (
+            <ReusableForm
+              fields={[
+                {
+                  name: "customerName",
+                  label: "Customer Name",
+                  required: true,
+                  colSpan: 1,
+                },
+                {
+                  name: "customerPhone",
+                  label: "Customer Phone",
+                  required: true,
+                  colSpan: 1,
+                },
+                {
+                  name: "customerEmail",
+                  label: "Email",
+                  type: "email",
+                  //   required: true,
+                  colSpan: 1,
+                },
+                {
+                  name: "recipientName",
+                  label: "Recipient Name",
+                  type: "text",
+                  //   required: true,
+                  colSpan: 1,
+                },
+                {
+                  name: "deliveryType",
+                  label: "Delivery Type",
+                  type: "select",
+                  options: deliveryTypes,
+                  colSpan: 1,
+                  required: true,
+                },
+                {
+                  name: "originWarehouseId",
+                  label: "Origin Warehouse",
+                  type: "select",
+                  options: OriginWarehouse,
+                  colSpan: 1,
+                  required: true,
+                },
+                {
+                  name: "destinationWarehouseId",
+                  label: "Destination Warehouse",
+                  type: "select",
+                  options: DestinationWarehouse,
+                  colSpan: 1,
+                  required: true,
+                },
+                {
+                  name: "destinationAddress",
+                  label: "Destination Address",
+                  type: "text",
 
-                colSpan: 2,
-              },
-            ]}
-            initialValues={{
-              customerName: "",
-              customerPhone: "",
-              customerEmail: "",
-              recipientName: "",
-              deliveryType: "",
-              originWarehouseId: "",
-              destinationWarehouseId: "",
-              destinationAddress: "",
-            }}
-            onSubmit={handleCreateOrder}
-            layout="grid-2"
-            gridGap="gap-4"
-            size="full"
-          />
+                  colSpan: 2,
+                },
+              ]}
+              initialValues={{
+                customerName: "",
+                customerPhone: "",
+                customerEmail: "",
+                recipientName: "",
+                deliveryType: "",
+                originWarehouseId: "",
+                destinationWarehouseId: "",
+                destinationAddress: "",
+              }}
+              onSubmit={handleCreateOrder}
+              layout="grid-2"
+              gridGap="gap-4"
+              size="full"
+            />
+          ) : (
+            <div className="m-auto text-center">
+              <Alert
+                color={AlertColor.Destructive}
+                variant={AlertVariant.Filled}
+                icon={<AlertCircleIcon />}
+                alertTitle="No warehouses found"
+                className="gap-2 block m-auto"
+              >
+                {/* Optional: You can add children here if needed */}
+              </Alert>
+              <Button
+                onClick={() => router.push("/dashboard/partner/warehouses/all")}
+                size={"default"}
+                type="button"
+                variant={"outline"}
+                className="mt-5 cursor-pointer"
+              >
+                Create Warehouse First
+              </Button>
+            </div>
+          )}
         </div>
       </div>
     </main>

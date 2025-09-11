@@ -15,6 +15,9 @@ import AlertService from "@/lib/alert.service";
 import Modal from "@/components/Modal";
 import useModal from "@/hooks/useModal";
 import { useFormik } from "formik";
+import { Alert, AlertColor, AlertVariant } from "@/components/ui/alert";
+import { AlertCircleIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
 // --- Type Definitions for Form and Items ---
 interface PackageFormValues {
   packageTypeId: string;
@@ -262,6 +265,7 @@ interface PaymentResponse {
       <div className="mt-4">
         <div className="max-w-7xl mx-auto px-2 sm:px-2 lg:px-3">
           {/* Main content grid: 2 columns for medium screens and up */}
+          { (packageTypes as PackageType[]).length > 0 ? (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             {/* Left side: Form for adding items */}
             <div className="lg:col-span-1">
@@ -747,6 +751,20 @@ interface PaymentResponse {
               </Modal>
             )}
           </div>
+          )
+
+          : (
+            <div className="m-auto text-center">
+              <Alert
+                color={AlertColor.Destructive}
+                variant={AlertVariant.Filled}
+                icon={<AlertCircleIcon />}
+                alertTitle="No Prices assigned to Packaged, Please Contact Administrator to Add Prices"
+                className="gap-2 block m-auto"
+              >
+              </Alert>
+            </div>
+          )}
         </div>
       </div>
     </main>

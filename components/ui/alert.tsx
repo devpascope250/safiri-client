@@ -1,37 +1,79 @@
-import * as React from "react"
-import { cva, type VariantProps } from "class-variance-authority"
 
-import { cn } from "@/lib/utils"
+import * as React from "react";
+import { cva, type VariantProps } from "class-variance-authority";
+import { cn } from "@/lib/utils";
+
+// Enum for alert colors
+export enum AlertColor {
+  Default = "default",
+  Destructive = "destructive",
+  Success = "success",
+  Warning = "warning",
+  Info = "info",
+}
+
+// Enum for alert variants
+export enum AlertVariant {
+  Filled = "filled",
+  Outlined = "outlined",
+  Subtle = "subtle",
+}
 
 const alertVariants = cva(
   "relative w-full rounded-lg border px-4 py-3 text-sm grid has-[>svg]:grid-cols-[calc(var(--spacing)*4)_1fr] grid-cols-[0_1fr] has-[>svg]:gap-x-3 gap-y-0.5 items-start [&>svg]:size-4 [&>svg]:translate-y-0.5 [&>svg]:text-current",
   {
     variants: {
+      color: {
+        default: "bg-card text-card-foreground border-border",
+        destructive: "bg-red-50 text-red-800 border-red-200",
+        success: "bg-green-50 text-green-800 border-green-200",
+        warning: "bg-yellow-50 text-yellow-800 border-yellow-200",
+        info: "bg-blue-50 text-blue-800 border-blue-200",
+      },
       variant: {
-        default: "bg-card text-card-foreground",
-        destructive:
-          "text-destructive bg-card [&>svg]:text-current *:data-[slot=alert-description]:text-destructive/90",
+        filled: "",
+        outlined: "bg-transparent border-2",
+        subtle: "opacity-80",
       },
     },
     defaultVariants: {
-      variant: "default",
+      color: "default",
+      variant: "filled",
     },
   }
-)
+);
+
+export interface AlertProps extends Omit<React.ComponentProps<"div">, "title" | "description">, VariantProps<typeof alertVariants> {
+  icon?: React.ReactNode;
+  alertTitle?: React.ReactNode;
+  alertDescription?: React.ReactNode;
+  color?: AlertColor;
+  variant?: AlertVariant;
+}
 
 function Alert({
   className,
-  variant,
+  color = AlertColor.Default,
+  variant = AlertVariant.Filled,
+  icon,
+  alertTitle,
+  alertDescription,
+  children,
   ...props
-}: React.ComponentProps<"div"> & VariantProps<typeof alertVariants>) {
+}: AlertProps) {
   return (
     <div
       data-slot="alert"
       role="alert"
-      className={cn(alertVariants({ variant }), className)}
+      className={cn(alertVariants({ color, variant }), className)}
       {...props}
-    />
-  )
+    >
+      {icon && <span className="self-center">{icon}</span>}
+      {alertTitle && <AlertTitle>{alertTitle}</AlertTitle>}
+      {alertDescription && <AlertDescription>{alertDescription}</AlertDescription>}
+      {children}
+    </div>
+  );
 }
 
 function AlertTitle({ className, ...props }: React.ComponentProps<"div">) {
@@ -44,13 +86,10 @@ function AlertTitle({ className, ...props }: React.ComponentProps<"div">) {
       )}
       {...props}
     />
-  )
+  );
 }
 
-function AlertDescription({
-  className,
-  ...props
-}: React.ComponentProps<"div">) {
+function AlertDescription({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="alert-description"
@@ -60,7 +99,7 @@ function AlertDescription({
       )}
       {...props}
     />
-  )
+  );
 }
 
-export { Alert, AlertTitle, AlertDescription }
+export { Alert, AlertTitle, AlertDescription };

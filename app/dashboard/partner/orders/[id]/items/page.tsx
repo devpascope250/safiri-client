@@ -16,6 +16,9 @@ import { paymentMethods } from "@/utils/u_status";
 import AlertService from "@/lib/alert.service";
 import Modal from "@/components/Modal";
 import useModal from "@/hooks/useModal";
+import { Alert, AlertColor, AlertVariant } from "@/components/ui/alert";
+import { AlertCircleIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
 // --- Type Definitions for Form and Items ---
 interface PackageFormValues {
   packageTypeId: string;
@@ -408,7 +411,7 @@ export default function UsersPage() {
   
           if ((await result).isConfirmed) {
             queryClient.invalidateQueries({ queryKey: ["out-going-orders"] });
-            router.push("/dashboard/staff/orders/out-going");
+            router.push("/dashboard/partner/orders/out-going");
           }else{
             closeModal();
           }
@@ -451,6 +454,8 @@ export default function UsersPage() {
       <div className="mt-4">
         <div className="max-w-7xl mx-auto px-2 sm:px-2 lg:px-3">
           {/* Main content grid: 2 columns for medium screens and up */}
+          {
+            (packageTypes as PackageType[])?.length > 0 ? (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             {/* Left side: Form for adding items */}
             <div className="lg:col-span-1">
@@ -816,6 +821,31 @@ export default function UsersPage() {
                           </Modal>
                         )}
           </div>
+          )
+
+          : (
+            <div className="m-auto text-center">
+              <Alert
+                color={AlertColor.Destructive}
+                variant={AlertVariant.Filled}
+                icon={<AlertCircleIcon />}
+                alertTitle="No Prices assigned to Packaged, Please Create Prices for Your packages First."
+                className="gap-2 block m-auto"
+              >
+                {/* Optional: You can add children here if needed */}
+              </Alert>
+              <Button
+                onClick={() => router.push("/dashboard/partner/package-pricing/pricing")}
+                size={"default"}
+                type="button"
+                variant={"outline"}
+                className="mt-5 cursor-pointer"
+              >
+                Create Price First
+              </Button>
+            </div>
+          )}
+
         </div>
       </div>
     </main>
