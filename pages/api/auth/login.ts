@@ -1,7 +1,11 @@
 import { setTokenCookie } from '@/lib/auth'
 import { NextApiRequest, NextApiResponse } from 'next'
 
-const BASE_BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:3001'
+const BASE_BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL
+
+if (!BASE_BACKEND_URL) {
+  throw new Error('NEXT_PUBLIC_BACKEND_URL is not defined')
+}
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'POST') {
@@ -24,6 +28,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     if (!response.ok) {
       const errorData = await response.json()
+      // console.log(errorData);
+      
       return res.status(response.status).json(errorData)
     }
 
